@@ -2341,7 +2341,7 @@ ggplot2::ggplot(us_chinese_population_density) +
 ```
 
 From our map we see that West and East coast have the population density. This corresponds to what the article
-[Chinatown and Little Italy Historic District New York, New York](https://home.nps.gov/places/new-york-chinatown-and-little-italy-historic-district.htm?utm_source) was saying that in response to growing discrimination and violence against Chinese immigrants, many stared heading towards the East to larger diverse cities such as New York. Once again it is worth nothing our map and the data its based off doesn't show the actual migration but we can draw an inference and say its the result of it.
+[Chinatown and Little Italy Historic District New York, New York](https://home.nps.gov/places/new-york-chinatown-and-little-italy-historic-district.htm?utm_source) was saying that in response to growing discrimination and violence against Chinese immigrants, many stared heading towards the East to larger diverse cities such as New York. Once again it is worth nothing our map and the data its based off doesn't show the actual migration but we can draw an inference and say its the result of it. 
 
 All in all this was small glimpse though a window that shows the location of one the many ethnic groups that resides in the U.S. and how it may connect to the history of this group. 
 
