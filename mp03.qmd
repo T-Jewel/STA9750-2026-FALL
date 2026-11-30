@@ -1,6 +1,2352 @@
 
-    ---
-    title: "Mini-Project Placeholder"
-    ---
-This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!
+    
+# Mini Project 03: Where My People At?
+    
+```{r}
+# Installs and loads any packages required for this project.
+packages <- c(
+  "tidycensus",
+  "tidyverse",
+  "sf",
+  "here",
+  "gt",
+  "fs",
+  "tigris",
+  "skimr"
+)
 
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package)
+  }
+  library(package, character.only = TRUE)
+}
+
+# Creates our data directory so that we can cache our data files.
+DATA_DIR <- fs::path("data", "mp03")
+
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+# Following Code checks if my census API key is loaded.
+nzchar(Sys.getenv("CENSUS_API_KEY"))
+```
+
+## Task 1: Data Acquisition - CBSA Population Breakdown
+
+```{r}
+# Following code will retrieve our population estimate for total population, and Chinese population across the United States (U.S.).
+cbsa_file <- fs::path(DATA_DIR, "cbsa_population_2024_acs5.rds")
+
+if (fs::file_exists(cbsa_file)) {
+  cbsa_population <- readRDS(cbsa_file)
+} else {
+  cbsa_population <- tidycensus::get_acs(
+    geography = "cbsa",
+    variables = c(
+      total_population = "B01003_001",
+      chinese_population = "B02018_002"
+    ),
+    year = 2024,
+    survey = "acs5",
+    geometry = TRUE
+  )
+
+  saveRDS(cbsa_population, cbsa_file)
+}
+
+# Check to see if our data was downloaded and stored properly.
+# Note: moe is margin of error.
+glimpse(cbsa_population)
+
+# Also we want to check if our data contains spatial geometry.
+sf::st_geometry(cbsa_population)
+
+# Some additional checks to see if our dataset has the information we need and is reasonable.
+
+# Inspect 10 random rows.
+dplyr::slice_sample(cbsa_population, n = 10)
+
+# Check the number of unique (core based statistical Areas) CBSAs.
+# Note the value will be half of our total rows since each CBSA has a row for total population and a row for Chinese population. 
+dplyr::n_distinct(cbsa_population$GEOID)
+
+# Verify that both population variables are present.
+dplyr::count(cbsa_population, variable)
+```
+
+## Task 2: Data Acquisition - NYC Tract Population Breakdown
+
+```{r}
+# Following code will retrieve our population estimate for total population, and Chinese population across New York City (NYC).
+nyc_tract_file <- fs::path(DATA_DIR, "nyc_tract_population_2024_acs5.rds")
+
+if (fs::file_exists(nyc_tract_file)) {
+  nyc_tract_population <- readRDS(nyc_tract_file)
+} else {
+  nyc_tract_population <- tidycensus::get_acs(
+    geography = "tract",
+    variables = c(
+      total_population = "B01003_001",
+      chinese_population = "B02018_002"
+    ),
+    state = "NY",
+    county = c("Bronx", "Kings", "New York", "Queens", "Richmond"),
+    year = 2024,
+    survey = "acs5",
+    geometry = TRUE,
+    keep_geo_vars = FALSE,
+    cb = TRUE
+  )
+
+  saveRDS(nyc_tract_population, nyc_tract_file)
+}
+
+# Check to see if our data was downloaded and stored properly.
+glimpse(nyc_tract_population)
+
+# Also we want to check if our data contains spatial geometry.
+sf::st_geometry(nyc_tract_population)
+
+# Some additional checks to see if our dataset has the information we need and is reasonable.
+
+# Inspect 10 random rows.
+set.seed(9750)
+dplyr::slice_sample(nyc_tract_population, n = 10)
+
+# Check the number of unique census tract.
+# Note the value will be half of our total rows since each unique tract has a row for total population and a row for Chinese population. 
+dplyr::n_distinct(nyc_tract_population$GEOID) 
+
+# Verify that both population variables are present.
+dplyr::count(nyc_tract_population, variable)
+
+# The following code inspects why six out of our total rows have empty geometries.
+nyc_tract_population |>
+  dplyr::filter(sf::st_is_empty(geometry)) |>
+  dplyr::distinct(GEOID, NAME)
+  
+# Inspects the specific census tracts that has empty geometries. We want to see if they have population estimates.
+nyc_tract_population |>
+  dplyr::filter(GEOID %in% c(
+    "36047990100",
+    "36081990100",
+    "36085990100"
+  )) |>
+  dplyr::select(GEOID, NAME, variable, estimate, geometry)
+```
+
+From the checks above we notice 6 of our rows have empty geometries. Identifying and inspecting those rows shows that we also have zero estimated population. Most likely these rows are regards to special purpose census tracts (being that all census tracts are labeled 9901). These type of tracts may have little to no residents and/or may serve some administrative purpose. such examples are large transportation facilities, airports, or large government properties. 
+
+Since only 6 out of our 4,654 rows are effected (which is an extremely small amount), and that our population for these rows are 0, (in that these rows wont effect any population related calculations), we decided to ignore these rows. They may still be meaningful in other analysis but for the ones in this project we believe they won't. 
+
+## Task 3: Data Acquisition - NYC NTAs
+
+```{r}
+# Creates our function to load NYC's Neighborhood Tabulation Areas (NTA) data.
+load_nyc_nta <- function() {
+  DATA_DIR <- fs::path("data", "mp03")
+
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+
+  nta_zip <- fs::path(DATA_DIR, "nyc_nta_2020.zip")
+  nta_dir <- fs::path(DATA_DIR, "nyc_nta_2020")
+
+  fs::dir_create(nta_dir, recurse = TRUE)
+
+  nta_url <- "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/neighborhood-tabulation-areas/nynta2020_26d.zip"
+
+  if (!fs::file_exists(nta_zip)) {
+    download.file(nta_url, nta_zip, mode = "wb", quiet = TRUE)
+  }
+
+  shp_file <- list.files(
+    nta_dir,
+    pattern = "\\.shp$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+
+  if (length(shp_file) == 0) {
+    unzip(nta_zip, exdir = nta_dir)
+
+    shp_file <- list.files(
+      nta_dir,
+      pattern = "\\.shp$",
+      recursive = TRUE,
+      full.names = TRUE
+    )
+  }
+
+  nta <- sf::st_read(shp_file[1], quiet = TRUE)
+
+  nta <- nta |>
+    dplyr::select(
+      BoroName,
+      NTA2020,
+      NTAName,
+      geometry
+    )
+
+  return(nta)
+}
+
+# The following codes is to check if our file was downloaded and stored properly, as well as inspect the file.
+nyc_nta <- load_nyc_nta()
+
+glimpse(nyc_nta)
+nrow(nyc_nta)
+names(nyc_nta)
+sf::st_geometry(nyc_nta)
+```
+
+## Task 4: Aggregate Tract Data to the NTA Level 
+
+```{r}
+# The following code makes sure that both our acquired datasets uses the same coordinate reference system (CRS).
+sf::st_crs(nyc_tract_population)
+sf::st_crs(nyc_nta)
+
+# Being that the two datasets uses different CRS we will need them to match.
+# We will transform the census tract data since the NTA data already uses a coordinate system for the New York Area.
+nyc_tract_population_transform <- sf::st_transform(
+  nyc_tract_population,
+  sf::st_crs(nyc_nta)
+)
+
+# We again verify our CRS matches.
+sf::st_crs(nyc_tract_population_transform)
+sf::st_crs(nyc_nta)
+
+# We now perform our spatial join that connects each census tract to the NTA with which it has the largest geographic overlap.
+nyc_tract_nta <- sf::st_join(
+  nyc_tract_population_transform,
+  nyc_nta,
+  join = sf::st_intersects,
+  largest = TRUE
+)
+
+# The following codes are meant to inspect our joined dataset to see if the join functions didn't drop or double count anything.
+glimpse(nyc_tract_nta)
+nrow(nyc_tract_nta)
+dplyr::count(nyc_tract_nta, variable)
+dplyr::count(nyc_tract_nta, NTA2020, sort = TRUE)
+
+# Counts each unique tract.
+# Checks if any tracts did not receive an NTA assignment.
+nyc_tract_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::summarise(
+    total_tracts = dplyr::n_distinct(GEOID),
+    missing_nta = sum(is.na(NTA2020))
+  )
+
+# Inspects the 6 rows with missing NTA.
+nyc_tract_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(is.na(NTA2020)) |>
+  dplyr::distinct(GEOID, NAME, variable, estimate)
+``` 
+
+Note that we had 6 rows with missing NTA. Those rows are the same tracts with the empty geometries, this is expected.  
+
+```{r}
+# Aggregates our estimated population at the neighborhood level.
+# Note we will filter out those 6 rows with empty geometries. They have 0 estimated population.
+nyc_nta_population <- nyc_tract_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(!is.na(NTA2020)) |>
+  dplyr::group_by(NTA2020, NTAName, BoroName, variable) |>
+  dplyr::summarise(
+    estimate = sum(estimate),
+    moe = sqrt(sum(moe^2)),
+    .groups = "drop"
+  )
+  
+# Here we inspect our output.
+glimpse(nyc_nta_population)
+nrow(nyc_nta_population)
+dplyr::count(nyc_nta_population, variable)
+dplyr::n_distinct(nyc_nta_population$NTA2020)
+
+# one of the NTA didn't receive an assigned census tract. 
+# This code identifies that NTA.
+setdiff(
+  nyc_nta$NTA2020,
+  nyc_nta_population$NTA2020
+)
+```
+
+Our results show NTA SI9591 didn't get assigned a census tract. According to page 14 in Technical Appendix B of [The Technical Appendices: New York City Climate Budgeting](https://www.nyc.gov/assets/omb/downloads/pdf/exec25/exec25-nyccbta.pdf?utm_source), the NTA is associated with Hoffman & Swinburne Islands. [The National Park Service](https://www.nps.gov/places/quarantine-islands.htm?utm_source) states that these islands are uninhabited. 
+
+Based of this info we will keep our NTA but assign a population value "NA" since no ACS estimated population was available.
+
+```{r}
+# The following code reconnects our estimated population data to NTA geometry.
+# We also want to make the dataset into a wide format where total population and Chinese population are in one row for each NTA rather than have the NTA appear twice.
+# This will allow for easier calculations.
+nyc_nta_population_wide <- nyc_nta_population |>
+  tidyr::pivot_wider(
+    names_from = variable,
+    values_from = c(estimate, moe)
+  )
+
+nyc_nta_population_sf <- nyc_nta |>
+  dplyr::left_join(
+    nyc_nta_population_wide,
+    by = c("NTA2020", "NTAName", "BoroName")
+  )
+  
+# We once again inspect our results. 
+nrow(nyc_nta_population_sf)
+
+nyc_nta_population_sf |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(NTA2020 == "SI9591")
+
+sf::st_geometry(nyc_nta_population_sf)
+```
+
+## Task 5: Download PLUTO
+
+```{r}
+# The following code creates our download function.
+# Note due to parsing warnings where we found that column "zonedist3" being incorrectly imported as a logical column instead of a character column we made a slight modification where we have the readr() function treat "zonedist3" as a character data.
+
+load_nyc_pluto <- function() {
+  DATA_DIR <- fs::path("data", "mp03")
+
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+
+  pluto_file <- fs::path(DATA_DIR, "nyc_pluto.csv")
+
+  if (fs::file_exists(pluto_file)) {
+
+    pluto <- readr::read_csv(
+      pluto_file,
+      col_types = readr::cols(
+        zonedist3 = readr::col_character()
+      ),
+      show_col_types = FALSE
+    )
+
+  } else {
+
+    base_url <- "https://data.cityofnewyork.us/resource/64uk-42ks.csv"
+
+    page_size <- 25000L
+    offset <- 0L
+
+    pluto_pages <- list()
+
+    repeat {
+
+      page_url <- paste0(
+        base_url,
+        "?$limit=", page_size,
+        "&$offset=", offset,
+        "&$order=:id"
+      )
+
+      pluto_page <- readr::read_csv(
+        page_url,
+        col_types = readr::cols(
+          zonedist3 = readr::col_character()
+        ),
+        show_col_types = FALSE,
+        progress = FALSE
+      )
+
+      pluto_pages[[length(pluto_pages) + 1]] <- pluto_page
+
+      if (nrow(pluto_page) < page_size) {
+        break
+      }
+
+      offset <- offset + page_size
+    }
+
+    pluto <- dplyr::bind_rows(pluto_pages)
+
+    readr::write_csv(pluto, pluto_file)
+  }
+
+  return(pluto)
+}
+
+# This code will execute the function defined above.
+nyc_pluto <- load_nyc_pluto()
+
+# we had some parsing warnings. Following code was done to expect those warnings.
+warnings()
+dim(nyc_pluto)
+readr::problems(nyc_pluto)
+
+# Looking at our above output the readr function had an issue with column 18.
+# Following code inspects the column further to see what variable is it.
+names(nyc_pluto)[18]
+# Checks to see if our required variable imported correctly.
+dplyr::glimpse(
+  nyc_pluto |>
+    dplyr::select(bct2020, officearea, unitsres, numfloors)
+)
+
+# After fixing our function we still got warnings. Following code is used to inspect the warnings
+warnings()
+readr::problems(nyc_pluto)
+dim(nyc_pluto)
+
+readr::problems(nyc_pluto) |>
+  dplyr::distinct(col) |>
+  dplyr::mutate(
+    column_name = names(nyc_pluto)[col]
+  )
+
+nyc_pluto |>
+  dplyr::select(bct2020, officearea, unitsres, numfloors) |>
+  glimpse()
+```
+
+Being that the warnings are related to columns that we will not use, and the columns we intend to use display the proper data type. We decided to ignore these warnings. Doing further digging where we are re-downloading the data has been giving us server errors(URL returned error: 503) which can mean that we are possibly locked out. Thus we can't re download anymore (possibly at least for now). 
+
+```{r}  
+# Following code is to do a final inspection of our recently downloaded dataset (from our 2nd run).  
+# We want to check for any missing values.
+nyc_pluto |>
+  dplyr::summarise(
+    missing_bct2020 = sum(is.na(bct2020)),
+    missing_officearea = sum(is.na(officearea)),
+    missing_unitsres = sum(is.na(unitsres)),
+    missing_numfloors = sum(is.na(numfloors))
+  )
+```
+
+From our above output we do have missing values in the columns we need. We will handle them accordingly as we perform our EDA in task 6 rather than investigate them here.  
+
+## Task 6: Exploratory Data Analysis
+
+### Question 1: Which NYC census tract has the most office floor area in NYC? (Inline Answer)
+
+```{r}
+# The following code will check the columns we need by identifying their data types. 
+nyc_pluto |>
+  dplyr::select(bct2020, officearea) |>
+  glimpse()
+
+# Calculates total office area by census tract.  
+nyc_office_by_tract <- nyc_pluto |>
+  dplyr::mutate(
+    bct2020 = as.character(bct2020),
+    officearea = tidyr::replace_na(officearea, 0)
+  ) |>
+  dplyr::group_by(bct2020) |>
+  dplyr::summarise(
+    total_office_area = sum(officearea),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    nyc_tract_population |>
+      dplyr::filter(variable == "total_population") |>
+      sf::st_drop_geometry() |>
+      dplyr::mutate(
+        bct2020 = paste0(
+          dplyr::recode(
+            substr(GEOID, 3, 5),
+            "005" = "2",
+            "047" = "3",
+            "061" = "1",
+            "081" = "4",
+            "085" = "5"
+          ),
+          substr(GEOID, 6, 11)
+        )
+      ) |>
+      dplyr::select(bct2020, NAME),
+    by = "bct2020"
+  ) |>
+  dplyr::arrange(dplyr::desc(total_office_area))
+
+# Displays the tract with the most office area.
+nyc_office_by_tract |>
+  dplyr::slice(1) |>
+  dplyr::mutate(
+    total_office_area = scales::comma(total_office_area)
+  )
+```
+
+From our above results we see that **`r nyc_office_by_tract$bct2020[1]`** is the census tract with the most office floor area in NYC. It's area is  **`r scales::comma(nyc_office_by_tract$total_office_area[1])`** square feet. This information gives us an idea of how big of an office floor area a census tract can have. Finally, the name of the area that this tract is associated with is **`r nyc_office_by_tract$NAME[1]`**.  This is reasonable to see being that Manhattan tends to have many buildings with office spaces.  
+
+### Question 2: Which NYC NTA has the most residential units (unitsses in PLUTO)? (Inline Answer)
+
+Note: according to page 28 in our [data dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf) regarding our PLUTO dataset residential units is classified as "UnitsRes' instead of unitsses.
+
+```{r}
+# First we need to see how we will join our PLUTO and NTA datasets. 
+# We will check PLUTO for any NTA columns.
+names(nyc_pluto)[grepl("nta", names(nyc_pluto), ignore.case = TRUE)]
+
+# Being that we don't have an NTA identifier in our PLOTO dataset the next plan is to use spatial join.
+# We need to first check if our PLUTO dataset has geometry.
+names(nyc_pluto)
+
+# We have a geom column but we need to inspect it further to see if its usable in its current format.
+class(nyc_pluto$geom)
+head(nyc_pluto$geom, 3)
+
+# According to our output our geom column is a logical column with NA values, hence its not usable in its current format
+# We do have a latitude and longitude column, so we will inspect those.
+nyc_pluto |>
+  dplyr::select(latitude, longitude) |>
+  glimpse()
+nyc_pluto |>
+  dplyr::summarise(
+    missing_latitude = sum(is.na(latitude)),
+    missing_longitude = sum(is.na(longitude))
+  )
+```
+
+From our above output we notice that the latitude and longitude column has missing values. We will exclude these records since they are a small portion of the 858,312 records that we have.
+
+Also in the following code our line "crs = 4326" identifies the coordinates as WGS 84. WGS 84 is the coordinate system used to describe locations in Earth while the number 4326 is just an identification number for this coordinate system.
+According to page 46 of our [data dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf) regarding our Pluto dataset, our two columns uses this system. According to the official [EPSG Geodetic Parameter Registry](https://epsg.org/crs_4326/WGS-84.html?utm_source) the identification number for WGS 84 is 4326.
+
+```{r}
+# Verifies that R recognizes EPG:4326 as WGS84.  
+sf::st_crs(4326) 
+
+# Here we convert our coordinates in the PLUTO dataset as spatial points.
+nyc_pluto_points <- nyc_pluto |>
+  dplyr::filter(
+    !is.na(latitude),
+    !is.na(longitude)
+  ) |>
+  sf::st_as_sf(
+    coords = c("longitude", "latitude"),
+    crs = 4326,
+    remove = FALSE
+  ) |>
+  sf::st_transform(
+    sf::st_crs(nyc_nta)
+  )
+
+# Verifies the conversion 
+glimpse(nyc_pluto_points)
+sf::st_geometry(nyc_pluto_points)
+sf::st_crs(nyc_pluto_points)  
+
+# We will now join our PLUTO and NTA dataset using spatial join.
+nyc_pluto_nta <- sf::st_join(
+  nyc_pluto_points,
+  nyc_nta,
+  join = sf::st_within,
+  left = TRUE
+)
+
+# Inspect our join.
+dim(nyc_pluto_nta)
+
+# Aggregate our residential units.
+# Sorts our residential units in descending order.
+nyc_residential_units_by_nta <- nyc_pluto_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(!is.na(NTA2020)) |>
+  dplyr::group_by(NTA2020, NTAName, BoroName) |>
+  dplyr::summarise(
+    total_residential_units = sum(unitsres, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(total_residential_units))
+  
+# Shows our top NTA in terms of residential units.
+nyc_residential_units_by_nta |>
+  dplyr::slice(1)
+```
+
+From our above output we see that the NTA with the most residential units is **`r nyc_residential_units_by_nta$NTAName[1]`** with **`r scales::comma(nyc_residential_units_by_nta$total_residential_units[1])`** units. This information gives us an idea of how many residential units can be present in an NTA. 
+
+### Question 3: Which NYC census tract has the highest population density, measured as population per square foot of residential space? Do your answers change if you measure by population per residential unit? (Inline Answer)
+
+```{r}
+# Aggregates  residential area and units by census tract.
+# Being that the Pluto dataset has individual tax-lot records and the question ask us to identify a census tract, we need to combine the tax lot figures by tracts.
+nyc_housing_by_tract <- nyc_pluto |>
+  dplyr::mutate(
+    bct2020 = as.character(bct2020)
+  ) |>
+  dplyr::group_by(bct2020) |>
+  dplyr::summarise(
+    total_residential_area = sum(resarea, na.rm = TRUE),
+    total_residential_units = sum(unitsres, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# We inspect the results of the prior code.
+dim(nyc_housing_by_tract)
+
+# We now combine our ACS population estimate with our modified dataset so we can compute the necessary calculations.
+nyc_density_by_tract <- nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  sf::st_drop_geometry() |>
+  dplyr::mutate(
+    bct2020 = paste0(
+      dplyr::recode(
+        substr(GEOID, 3, 5),
+        "005" = "2",
+        "047" = "3",
+        "061" = "1",
+        "081" = "4",
+        "085" = "5"
+      ),
+      substr(GEOID, 6, 11)
+    )
+  ) |>
+  dplyr::select(bct2020, NAME, population = estimate) |>
+  dplyr::inner_join(
+    nyc_housing_by_tract,
+    by = "bct2020"
+  ) |>
+  dplyr::mutate(
+    population_per_sqft = dplyr::if_else(
+      total_residential_area > 0,
+      population / total_residential_area,
+      NA_real_
+    ),
+    population_per_unit = dplyr::if_else(
+      total_residential_units > 0,
+      population / total_residential_units,
+      NA_real_
+    )
+  )
+# Inspects our joined dataset.
+dim(nyc_density_by_tract)
+glimpse(nyc_density_by_tract)
+
+# Following code ranks the tracts for each measurement and identifies the top one.
+
+# Per square foot
+nyc_density_by_tract |>
+  dplyr::filter(
+    is.finite(population_per_sqft),
+    population_per_sqft > 0
+  ) |>
+  dplyr::arrange(dplyr::desc(population_per_sqft)) |>
+  dplyr::slice(1)
+
+# Per residential unit
+nyc_density_by_tract |>
+  dplyr::filter(
+    is.finite(population_per_unit),
+    population_per_unit > 0
+  ) |>
+  dplyr::arrange(dplyr::desc(population_per_unit)) |>
+  dplyr::slice(1)
+```
+
+From our above output we see that for both measurements the census tract that has the most residents per square foot and residential unit is **`r nyc_density_by_tract$bct2020[which.max(nyc_density_by_tract$population_per_sqft)]`** which is associated with **`r nyc_density_by_tract$NAME[which.max(nyc_density_by_tract$population_per_sqft)]`**. For this tract, the number of residents per square feet is **`r round(max(nyc_density_by_tract$population_per_sqft, na.rm = TRUE), 4)`**, and the number of residents per residential unit is **`r round(max(nyc_density_by_tract$population_per_unit, na.rm = TRUE), 1)`**. Thus our answer regarding which tract is the highest, did not change when switching measurements. 
+Another observation is that the count is unusually high for per residential unit.
+
+We ran the following code to check if our Pluto code was converted to the right census tract and that pulling the actual tract record matches to what we have in our results, Looking at the following code, it does, thus verifies our result.
+
+We can see the unusual high count for residence per square feet and per unit is attributed to the small number of residential units for this tract. This could be one of the reasons for the unusual high ratio.
+
+```{r}
+# Check to see our unusually high amount of people per square feet and unit.
+nyc_tract_population |>
+  dplyr::filter(
+    GEOID == "36047001801",
+    variable == "total_population"
+  ) |>
+  sf::st_drop_geometry() |>
+  dplyr::select(GEOID, NAME, estimate)
+```
+
+### Question 4: What 5 metro areas, other than NYC, have the largest share of population that identify with your ancestry of interest? (Table Answer)
+
+```{r}
+# Modifies our cbsa population data set so that we have Chinese and total population in columns rather than in rows for each GEOID.
+# We also perform the necessary calculations. 
+cbsa_chinese_share <- cbsa_population |>
+  sf::st_drop_geometry() |>
+  tidyr::pivot_wider(
+    id_cols = c(GEOID, NAME),
+    names_from = variable,
+    values_from = estimate
+  ) |>
+  dplyr::filter(
+    stringr::str_ends(NAME, "Metro Area")
+  ) |>
+  dplyr::mutate(
+    chinese_population_share = chinese_population / total_population
+  ) |>
+  dplyr::filter(
+    GEOID != "35620"
+  ) |>
+  dplyr::arrange(
+    dplyr::desc(chinese_population_share)
+  )
+
+# Inspects our modified dataset.
+glimpse(cbsa_chinese_share)
+
+head(cbsa_chinese_share, 10)
+
+cbsa_chinese_share |>
+  dplyr::select(
+    GEOID,
+    NAME,
+    total_population,
+    chinese_population,
+    chinese_population_share
+  ) |>
+  head(10)
+
+cbsa_chinese_share |>
+  dplyr::summarise(
+    total_rows = dplyr::n(),
+    unique_metro_areas = dplyr::n_distinct(GEOID),
+    missing_total_population = sum(is.na(total_population)),
+    missing_chinese_population = sum(is.na(chinese_population)),
+    missing_chinese_share = sum(is.na(chinese_population_share))
+  )
+
+
+
+# This set of code selects the top 5 areas since we only care about the top 5.
+cbsa_chinese_share_top5 <- cbsa_chinese_share |>
+  dplyr::slice_head(n = 5) |>
+  dplyr::select(
+    NAME,
+    total_population,
+    chinese_population,
+    chinese_population_share
+  )
+
+# This creates a visual (table) for us to easily view the rankings.
+cbsa_chinese_share_top5 |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "Metropolitan Areas with the Highest Chinese Population Shares",
+    subtitle = "Top Five Areas Outside New York City, 2024 ACS 5-Year Estimates"
+  ) |>
+  gt::cols_label(
+    NAME = "Metropolitan Area",
+    total_population = "Total Population",
+    chinese_population = "Chinese Population",
+    chinese_population_share = "Chinese Population Share"
+  ) |>
+  gt::fmt_number(
+    columns = c(total_population, chinese_population),
+    decimals = 0,
+    use_seps = TRUE
+  ) |>
+  gt::fmt_percent(
+    columns = chinese_population_share,
+    decimals = 2
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+```
+
+From our above table we see that **`r cbsa_chinese_share_top5$NAME[1]`** is the leading metropolitan area with the largest proportion of Chinese to total population (excluding NY). An interesting observation is that in our top 5 rankings, all the areas are either in Hawaii or California. 
+
+### Question 5: At a not-too-granular level, describe the distribution of ancestries in a large non-NYC city of your choosing from the previous question. (Table and Plot Answer)
+
+```{r}
+# Following code retrieves estimated population data related to East Asian ancestry according to the U.S. Census.
+# We also perform data caching.
+metro_ancestry_file <- fs::path(DATA_DIR, "kahului_wailuku_ancestry_2024_acs5.rds")
+
+if (fs::file_exists(metro_ancestry_file)) {
+  kahului_wailuku_ancestry <- readRDS(metro_ancestry_file)
+} else {
+  kahului_wailuku_ancestry <- tidycensus::get_acs(
+    geography = "cbsa",
+    variables = c(
+      total_population = "B01003_001",
+      chinese_population = "B02018_002",
+      hmong_population = "B02018_003",
+      japanese_population = "B02018_004",
+      korean_population = "B02018_005",
+      mongolian_population = "B02018_006",
+      okinawan_population = "B02018_007",
+      taiwanese_population = "B02018_008",
+      other_east_asian_population = "B02018_009"
+    ),
+    year = 2024,
+    survey = "acs5"
+  )
+
+  saveRDS(kahului_wailuku_ancestry, metro_ancestry_file)
+}
+
+# Verifies Kahului-Wailuku Metro Area GEOID
+kahului_wailuku_ancestry |>
+  dplyr::distinct(GEOID, NAME) |>
+  dplyr::filter(GEOID == "27980")
+
+
+# Modifies our dataset and performs the calculations.
+kahului_wailuku_east_asian <- kahului_wailuku_ancestry |>
+  dplyr::filter(GEOID == "27980") |>
+  tidyr::pivot_wider(
+    id_cols = c(GEOID, NAME),
+    names_from = variable,
+    values_from = estimate
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(GEOID, NAME, total_population),
+    names_to = "population_group",
+    values_to = "population"
+  ) |>
+  dplyr::mutate(
+    population_group = dplyr::recode(
+      population_group,
+      chinese_population = "Chinese (except Taiwanese)",
+      hmong_population = "Hmong",
+      japanese_population = "Japanese",
+      korean_population = "Korean",
+      mongolian_population = "Mongolian",
+      okinawan_population = "Okinawan",
+      taiwanese_population = "Taiwanese",
+      other_east_asian_population = "Other East Asian"
+    ),
+    share_of_metro_population = population / total_population
+  ) |>
+  dplyr::arrange(dplyr::desc(population)) |>
+  dplyr::select(
+    population_group,
+    population,
+    share_of_metro_population
+  )
+
+
+# Inspects our dataset.
+summary(kahului_wailuku_east_asian)
+glimpse(kahului_wailuku_east_asian)
+dim(kahului_wailuku_east_asian)
+
+kahului_wailuku_east_asian |>
+  dplyr::summarise(
+    total_groups = dplyr::n(),
+    missing_population = sum(is.na(population)),
+    missing_share = sum(is.na(share_of_metro_population))
+  )
+
+kahului_wailuku_east_asian |>
+  dplyr::select(
+    population_group,
+    population,
+    share_of_metro_population
+  )
+
+
+# Creates a visualization.
+kahului_wailuku_east_asian |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "East Asian Population Groups in Kahului-Wailuku, Hawaii",
+    subtitle = "2024 ACS 5-Year Estimates"
+  ) |>
+  gt::cols_label(
+    population_group = "Population Group",
+    population = "Population",
+    share_of_metro_population = "Share of Metro Population"
+  ) |>
+  gt::fmt_number(
+    columns = population,
+    decimals = 0,
+    use_seps = TRUE
+  ) |>
+  gt::fmt_percent(
+    columns = share_of_metro_population,
+    decimals = 2
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+```
+
+Being not-too-granular, we only looked at the distribution of East Asian ancestry in Kahului Wailuku, HI. We see that **`r kahului_wailuku_east_asian$population_group[1]`** has the highest percentage of total population in this area. Our group of interest **`r kahului_wailuku_east_asian$population_group[2]`** came in 2nd. This table gives us an idea of how our group of interest stands against other East Asian groups in Kahului Wailuku. Another observation worth noting is that Japanese and Chinese makes up majority of the East Asian population, Korean and Okinawan are a lot lower (about 2 to 0.4 percent), while the rest of the population barely make up the share (near 0 percent).  
+
+We also did an additional analysis that looks at the distribution of East Asian ancestry where our total population is just among the East Asian group in Kahului Wailuku  rather than the whole population in the area. Once again this shows how our group of interest stands among other East Asian groups. As can be seen in the bar graph below, The distribution is similar to what we saw in the prior table.
+
+Finally one limitation worth mentioning that the census category may overlap, as in a person may identify with more than one group. This applies to both our analysis regarding this section.
+
+```{r}
+# The following code also0 looks at the distribution among the East Asian population rather than total.
+kahului_wailuku_east_asian <- kahului_wailuku_ancestry |>
+  dplyr::filter(GEOID == "27980") |>
+  tidyr::pivot_wider(
+    id_cols = c(GEOID, NAME),
+    names_from = variable,
+    values_from = estimate
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(GEOID, NAME, total_population),
+    names_to = "population_group",
+    values_to = "population"
+  ) |>
+  dplyr::mutate(
+    population_group = dplyr::recode(
+      population_group,
+      chinese_population = "Chinese (except Taiwanese)",
+      hmong_population = "Hmong",
+      japanese_population = "Japanese",
+      korean_population = "Korean",
+      mongolian_population = "Mongolian",
+      okinawan_population = "Okinawan",
+      taiwanese_population = "Taiwanese",
+      other_east_asian_population = "Other East Asian"
+    ),
+    share_of_east_asian_population = population / sum(population)
+  ) |>
+  dplyr::arrange(dplyr::desc(population)) |>
+  dplyr::select(
+    population_group,
+    population,
+    share_of_east_asian_population
+  )
+
+#Inspects our dataset
+summary(kahului_wailuku_east_asian)
+
+glimpse(kahului_wailuku_east_asian)
+
+dim(kahului_wailuku_east_asian)
+
+kahului_wailuku_east_asian |>
+  dplyr::summarise(
+    total_groups = dplyr::n(),
+    missing_population = sum(is.na(population)),
+    missing_percentage = sum(is.na(share_of_east_asian_population))
+  )
+
+kahului_wailuku_east_asian |>
+  dplyr::select(
+    population_group,
+    population,
+    share_of_east_asian_population
+  )
+
+# This creates the Bar Graph for us to visualize.
+kahului_wailuku_east_asian |>
+  ggplot2::ggplot(
+    ggplot2::aes(
+      x = stats::reorder(population_group, population),
+      y = population
+    )
+  ) +
+  ggplot2::geom_col() +
+  ggplot2::geom_text(
+    ggplot2::aes(
+      label = scales::percent(
+        share_of_east_asian_population,
+        accuracy = 0.01
+      )
+    ),
+    hjust = -0.15
+  ) +
+  ggplot2::coord_flip() +
+  ggplot2::scale_y_continuous(
+    labels = scales::comma,
+    expand = ggplot2::expansion(mult = c(0, 0.15))
+  ) +
+  ggplot2::labs(
+    title = "Distribution of East Asian Population Groups in Kahului-Wailuku",
+    x = "Population Group",
+    y = "Population"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+### Question 6: As a percentage of all US residents who identify with your ancestry of interest, how many live in NY and how many live in other major metro areas? (Plot Answer)
+
+```{r}
+# Retrieve overall U.S. population data, since our current directory doesn't have that.
+us_population_file <- fs::path(DATA_DIR, "us_population_2024_acs5.rds")
+
+if (fs::file_exists(us_population_file)) {
+  us_population <- readRDS(us_population_file)
+} else {
+  us_population <- tidycensus::get_acs(
+    geography = "us",
+    variables = c(
+      total_population = "B01003_001",
+      chinese_population = "B02018_002"
+    ),
+    year = 2024,
+    survey = "acs5"
+  )
+
+  saveRDS(us_population, us_population_file)
+}
+
+# Extract the information and perform the necessary calculations.
+us_total_population <- us_population |>
+  dplyr::filter(variable == "total_population") |>
+  dplyr::pull(estimate)
+
+us_chinese_total <- us_population |>
+  dplyr::filter(variable == "chinese_population") |>
+  dplyr::pull(estimate)
+
+us_chinese_percentage <- us_chinese_total / us_total_population
+
+# Restructure our dataset for easier calculations.
+cbsa_population_wide <- cbsa_population |>
+  sf::st_drop_geometry() |>
+  tidyr::pivot_wider(
+    id_cols = c(GEOID, NAME),
+    names_from = variable,
+    values_from = estimate
+  )
+
+# Retrieve our estimate for Chinese population using our already downloaded cbsa dataset.
+nyc_metro_chinese_total <- cbsa_population_wide |>
+  dplyr::filter(GEOID == "35620") |>
+  dplyr::pull(chinese_population)
+
+# Identify other major metropolitan area for our comparison.
+other_metro_chinese_top5 <- cbsa_population_wide |>
+  dplyr::filter(
+    stringr::str_ends(NAME, "Metro Area"),
+    GEOID != "35620"
+  ) |>
+  dplyr::arrange(dplyr::desc(total_population)) |>
+  dplyr::slice_head(n = 5)
+
+other_metro_chinese_total <- other_metro_chinese_top5 |>
+  dplyr::summarise(
+    total = sum(chinese_population)
+  ) |>
+  dplyr::pull(total)
+
+# This code let us see what are the five largest other metropolitan area.
+other_metro_chinese_top5 |>
+  dplyr::select(
+    NAME,
+    total_population,
+    chinese_population
+  )
+
+# Following code calculates the percentage of Chinese population for each area.
+# It also calculates the percentage over the sum of total population for the above areas.
+other_metro_chinese_top5 <- other_metro_chinese_top5 |>
+  dplyr::mutate(
+    chinese_percentage = chinese_population / total_population
+  )
+
+other_metro_chinese_percentage_combined <- sum(
+  other_metro_chinese_top5$chinese_population
+) / sum(other_metro_chinese_top5$total_population)
+
+# Following code inspects the results.
+other_metro_chinese_top5 |>
+  dplyr::select(
+    NAME,
+    total_population,
+    chinese_population,
+    chinese_percentage
+  )
+
+other_metro_chinese_percentage_combined
+
+# Following code calculates the percentage of Chinese population in NYC.
+nyc_metro_total_population <- cbsa_population_wide |>
+  dplyr::filter(GEOID == "35620") |>
+  dplyr::pull(total_population)
+
+nyc_metro_chinese_percentage <- nyc_metro_chinese_total /
+  nyc_metro_total_population
+
+scales::percent(nyc_metro_chinese_percentage, accuracy = 0.01)
+
+# Creates two bar graphs to help us visualize the comparison.
+# First graph compares percentage of Chinese people living in NYC vs Percentage of Chinese people living the other major metropolitan areas overall.
+
+comparison_overall <- tibble::tibble(
+  area = c(
+    "NYC Metropolitan Area",
+    "Five Other Metropolitan Areas Combined"
+  ),
+  chinese_percentage = c(
+    nyc_metro_chinese_percentage,
+    other_metro_chinese_percentage_combined
+  )
+)
+
+ggplot2::ggplot(
+  comparison_overall,
+  ggplot2::aes(
+    x = area,
+    y = chinese_percentage,
+    fill = area == "NYC Metropolitan Area"
+  )
+) +
+  ggplot2::geom_col() +
+  ggplot2::scale_fill_manual(
+    values = c("TRUE" = "green", "FALSE" = "gray"),
+    guide = "none"
+  ) +
+  ggplot2::geom_text(
+    ggplot2::aes(
+      label = scales::percent(chinese_percentage, accuracy = 0.01)
+    ),
+    vjust = -0.5
+  ) +
+  ggplot2::scale_y_continuous(
+    labels = scales::label_percent(),
+    expand = ggplot2::expansion(mult = c(0, 0.15))
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population: NYC vs. Five Other Major Metro Areas",
+    x = NULL,
+    y = "Percentage of Total Population"
+  ) +
+  ggplot2::theme_minimal()
+
+# Second graph compares the percentage of Chinese people living in NYC vs the percentage of Chinese people living in each metropolitan area.
+
+comparison_individual <- other_metro_chinese_top5 |>
+  dplyr::select(NAME, chinese_percentage) |>
+  dplyr::mutate(
+    NAME = as.character(NAME)
+  ) |>
+  dplyr::bind_rows(
+    tibble::tibble(
+      NAME = "NYC Metropolitan Area",
+      chinese_percentage = nyc_metro_chinese_percentage
+    )
+  )
+
+ggplot2::ggplot(
+  comparison_individual,
+  ggplot2::aes(
+    x = stats::reorder(NAME, chinese_percentage),
+    y = chinese_percentage,
+    fill = NAME == "NYC Metropolitan Area"
+  )
+) +
+  ggplot2::geom_col() +
+  ggplot2::geom_text(
+    ggplot2::aes(
+      label = scales::percent(chinese_percentage, accuracy = 0.01)
+    ),
+    hjust = -0.15
+  ) +
+  ggplot2::scale_fill_manual(
+    values = c("TRUE" = "green", "FALSE" = "gray"),
+    guide = "none"
+  ) +
+  ggplot2::coord_flip() +
+  ggplot2::scale_y_continuous(
+    labels = scales::label_percent(),
+    expand = ggplot2::expansion(mult = c(0, 0.15))
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Share: NYC vs. Other Metro Areas",
+    x = NULL,
+    y = "Percentage of Total Population"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
+    plot.title = ggplot2::element_text(size = 10),
+    plot.title.position = "plot",
+    plot.margin = ggplot2::margin(15, 30, 15, 15)
+  )
+```
+
+From our first graph we see that the percentage of Chinese people living in NYC is **`r scales::percent(nyc_metro_chinese_percentage, accuracy = 0.01)`**  which is higher than their percentage among other major metropolitan areas.
+
+Our second graph shows the comparison against each individual areas, with NYC having the second highest percentage. **`r other_metro_chinese_top5$NAME[1]`** has the highest percentage which is **`r scales::percent(other_metro_chinese_top5$chinese_percentage[1], accuracy = 0.01)`**.
+
+These info are valuable in that we get to see how the population of people who identify as Chinese is in NYC (our home city) compared to other ares of the U.S.. Especially being that NYC is considered a highly diverse area.
+
+### Question 7: Do we observe a roughly linear relationship between population and housing (units or area) across NYC tracts or is the relationship more complex? (Plot Answer)
+
+```{r}
+# We first inspect our datasets.
+nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  dplyr::summarise(
+    total_tracts = dplyr::n(),
+    missing_population = sum(is.na(estimate))
+  )
+
+nyc_pluto |>
+  dplyr::summarise(
+    total_records = dplyr::n(),
+    missing_tract_id = sum(is.na(bct2020)),
+    missing_residential_units = sum(is.na(unitsres)),
+    missing_residential_area = sum(is.na(resarea))
+  )
+
+nyc_density_by_tract |>
+  dplyr::summarise(
+    total_tracts = dplyr::n(),
+    missing_population = sum(is.na(population)),
+    missing_residential_units = sum(is.na(total_residential_units)),
+    missing_residential_area = sum(is.na(total_residential_area))
+  )
+
+# Calculates the correlation between population and residential units.
+cor_units <- cor.test(
+  nyc_density_by_tract$total_residential_units,
+  nyc_density_by_tract$population,
+  use = "complete.obs",
+  method = "pearson"
+)
+
+# Calculates the correlation between population and residential area.
+cor_area <- cor.test(
+  nyc_density_by_tract$total_residential_area,
+  nyc_density_by_tract$population,
+  use = "complete.obs",
+  method = "pearson"
+)
+
+cor_units
+cor_area
+
+
+cor_units_original <- cor_units
+cor_area_original <- cor_area
+
+# Creates a scatter plot that shows the correlation between population and residential units.
+ggplot2::ggplot(
+  nyc_density_by_tract,
+  ggplot2::aes(
+    x = total_residential_units,
+    y = population
+  )
+) +
+  ggplot2::geom_point() +
+  ggplot2::geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "blue"
+  ) +
+  ggplot2::labs(
+    title = "Population vs. Residential Units Across NYC Census Tracts",
+    x = "Total Residential Units",
+    y = "Total Population"
+  ) +
+  ggplot2::theme_minimal()
+
+# Creates a scatter plot that shows the correlation between population and residential area.
+ggplot2::ggplot(
+  nyc_density_by_tract,
+  ggplot2::aes(
+    x = total_residential_area,
+    y = population
+  )
+) +
+  ggplot2::geom_point() +
+  ggplot2::geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "red"
+  ) +
+  ggplot2::scale_x_continuous(
+  labels = scales::label_comma()
+) +
+  ggplot2::labs(
+    title = "Population vs. Residential Area Across NYC Census Tracts",
+    x = "Total Residential Area (Square Feet)",
+    y = "Total Population"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+We notice that there are observations that have zeros for either population or residential area/unit. The following code takes a look at how many observations have 0 values.  
+
+```{r}
+nyc_density_by_tract |>
+  dplyr::summarise(
+    total_tracts = dplyr::n(),
+    zero_population = sum(population == 0, na.rm = TRUE),
+    zero_residential_units = sum(total_residential_units == 0, na.rm = TRUE),
+    zero_residential_area = sum(total_residential_area == 0, na.rm = TRUE),
+    zero_units_or_area = sum(
+      total_residential_units == 0 | total_residential_area == 0,
+      na.rm = TRUE
+    ),
+    zero_population_units_or_area = sum(
+      population == 0 |
+        total_residential_units == 0 |
+        total_residential_area == 0,
+      na.rm = TRUE
+    )
+  )
+```
+
+Looking at our above results we have 103 observations with at least 1 variable with a 0 value. This could be due to how the datasets were reported. For example our original ACS population dataset includes people living in group facilities like college dorms or nursing homes. Our original PLUTO may not count these as residential units. A good analysis to make is to see how much our correlation change when removing these observations. 
+
+```{r}
+# The following set of code does the same analysis but removes the 103 observations where at least one variable has a value of zero.
+nyc_density_all_positive <- nyc_density_by_tract |>
+  dplyr::filter(
+    population > 0,
+    total_residential_units > 0,
+    total_residential_area > 0
+  )
+
+cor_units <- cor.test(
+  nyc_density_all_positive$total_residential_units,
+  nyc_density_all_positive$population,
+  method = "pearson"
+)
+
+cor_area <- cor.test(
+  nyc_density_all_positive$total_residential_area,
+  nyc_density_all_positive$population,
+  method = "pearson"
+)
+
+cor_units
+cor_area
+
+cor_units_positive <- cor_units
+cor_area_positive <- cor_area
+
+ggplot2::ggplot(
+  nyc_density_all_positive,
+  ggplot2::aes(
+    x = total_residential_units,
+    y = population
+  )
+) +
+  ggplot2::geom_point() +
+  ggplot2::geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "blue"
+  ) +
+  ggplot2::labs(
+    title = "Population vs. Residential Units (All Variables Positive)",
+    x = "Total Residential Units",
+    y = "Total Population"
+  ) +
+  ggplot2::theme_minimal()
+
+ggplot2::ggplot(
+  nyc_density_all_positive,
+  ggplot2::aes(
+    x = total_residential_area,
+    y = population
+  )
+) +
+  ggplot2::geom_point() +
+  ggplot2::geom_smooth(
+    method = "lm",
+    se = FALSE,
+    color = "red"
+  ) +
+  ggplot2::scale_x_continuous(
+  labels = scales::label_comma()
+) +
+  ggplot2::labs(
+    title = "Population vs. Residential Area (All Variables Positive)",
+    x = "Total Residential Area (Square Feet)",
+    y = "Total Population"
+  ) +
+  ggplot2::theme_minimal()
+```
+
+Although it looks like we still have observations with a value of zero in at least one of the variables, the following codes say's otherwise.
+
+```{r}
+nyc_density_all_positive |>
+  dplyr::summarise(
+    total_observations = dplyr::n(),
+    zero_population = sum(population == 0),
+    zero_residential_units = sum(total_residential_units == 0),
+    zero_residential_area = sum(total_residential_area == 0)
+  )
+```
+
+From our scatter plots for both population versus residential units and population versus residential areas, for both cases (with the 103 observations and without) we see that our correlation is positively strong. Suggesting there is a linear relationship between population and housing units as well as population and housing area. 
+
+Furthermore our correlation did not drop as much when excluding the 103 observations. Our original correlation was **`r round(cor_units_original$estimate, 4)`** and **`r round(cor_area_original$estimate, 4)`** for population versus residential unit and area respectively. After exuding the 103 observations the correlations were **`r round(cor_units_positive$estimate, 4)`** and **`r round(cor_area_positive$estimate, 4)`** for population versus residential units and area respectively. This suggests that those observations weren't that influential.
+
+### Question 8: What are the NTAs with highest buildings (Table Answer)? 
+
+```{r}
+# We inspect our Pluto dataset.
+# We want to see if our required columns are formatted correctly.
+# We want to inspect for zero and missing values.
+nyc_pluto_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::summarise(
+    total_records = dplyr::n(),
+    missing_nta = sum(is.na(NTA2020)),
+    missing_nta_name = sum(is.na(NTAName)),
+    missing_borough = sum(is.na(BoroName)),
+    missing_floors = sum(is.na(numfloors)),
+    zero_floors = sum(numfloors == 0, na.rm = TRUE),
+    minimum_floors = min(numfloors, na.rm = TRUE),
+    maximum_floors = max(numfloors, na.rm = TRUE)
+  )
+```
+
+Our above output shows that we have records with no NTA assignment, records with missing number floors and record with 0 floors. We will exclude records with 0 and missing floors since those buildings don't have a height and/or cannot be ranked respectively. We will also be excluding record with no NTA assignments since we are mainly looking at NTAs.
+
+```{r}
+# The following code will compute our ranking with the filters mentioned above
+nyc_buildings_by_nta <- nyc_pluto_nta |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(
+    !is.na(NTA2020),
+    !is.na(numfloors),
+    numfloors > 0
+  ) |>
+  dplyr::group_by(
+    NTA2020,
+    NTAName,
+    BoroName
+  ) |>
+  dplyr::summarise(
+    highest_building_floors = max(numfloors),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(
+    dplyr::desc(highest_building_floors)
+  ) |>
+  dplyr::slice_head(n = 5)
+  
+# The following code will create a visual
+nyc_buildings_by_nta |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "Top 5 NTAs by Highest Building"
+  ) |>
+  gt::cols_label(
+    NTAName = "Neighborhood",
+    BoroName = "Borough",
+    highest_building_floors = "Highest Building (Floors)"
+  ) |>
+  gt::fmt_number(
+    columns = highest_building_floors,
+    decimals = 0
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+```
+
+Our table above displays the top NTAs with the highest building. **`r nyc_buildings_by_nta$NTAName[1]`** in **`r nyc_buildings_by_nta$BoroName[1]`** is ranked 1 with **`r round(nyc_buildings_by_nta$highest_building_floors[1])`** floors. All other NTAs are in the Manhattan borough which is not surprising given Manhattan has more frequently taller buildings. 
+
+### Question 9: Visualize how population density varies across NYC. (Spatial Plot Answer)
+
+```{r}
+# We will fist inspect the dataset that we will use.
+glimpse(nyc_tract_population)
+
+# We will look at the population records and geometry/coordinate system.
+nyc_tract_population |>
+  dplyr::count(variable)
+  
+sf::st_crs(nyc_tract_population)
+
+# Finally we will check for any missing (NA) and zero values for both population estimates and geometries.
+nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  sf::st_drop_geometry() |>
+  dplyr::summarise(
+    total_records = dplyr::n(),
+    missing_population = sum(is.na(estimate)),
+    zero_population = sum(estimate == 0, na.rm = TRUE)
+  )
+  
+nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  dplyr::summarise(
+    missing_geometry = sum(is.na(geometry)),
+    empty_geometry = sum(sf::st_is_empty(geometry))
+  )  
+
+# Identify the tracts with the missing geometry.
+nyc_tract_population |>
+  dplyr::filter(
+    variable == "total_population",
+    sf::st_is_empty(geometry)
+  ) |>
+  sf::st_drop_geometry() |>
+  dplyr::select(
+    GEOID,
+    NAME,
+    estimate
+  )
+```
+
+From our above output the main thing we will exclude are the 3 census tracts that has missing geometries. These tracts were mentioned earlier (during the data acquisition phase, task 2) in that they have 0 population and may serve some administrative purpose. such examples are large transportation facilities, airports, large government properties.
+
+```{r}
+# We will now calculate our population density.
+nyc_population_density <- nyc_tract_population |>
+  dplyr::filter(
+    variable == "total_population",
+    !sf::st_is_empty(geometry)
+  ) |>
+  sf::st_transform(2263) |>
+  dplyr::mutate(
+    area_sq_miles = as.numeric(sf::st_area(geometry)) / 27878400,
+    population_density = estimate / area_sq_miles
+  )
+  
+# We will inspect our results.
+dim(nyc_population_density)
+summary(nyc_population_density$population_density)
+
+# Now we create our Spatial plot.
+
+# We will create borough outlines and labels.
+nyc_boroughs <- nyc_nta |>
+  dplyr::group_by(BoroName) |>
+  dplyr::summarise(
+    geometry = sf::st_union(geometry),
+    .groups = "drop"
+  )
+
+nyc_borough_labels <- nyc_boroughs |>
+  dplyr::mutate(
+    geometry = sf::st_point_on_surface(geometry)
+  )
+
+# The first spatial plot will have borough and census tracts outlines.
+ggplot2::ggplot(nyc_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = population_density),
+    color = "gray75",
+    linewidth = 0.08
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Population Density Across New York City",
+    fill = "People per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# We will also display the same plot without the boundary lines(regarding the census tracts) for other who may find that better to view.
+ggplot2::ggplot(nyc_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Population Density Across New York City (No Census Boundaries)",
+    fill = "People per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+  
+# Finally we will display the same plot one more time without borough outlines for anyone that also finds those outlines too distracting.
+ggplot2::ggplot(nyc_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Population Density Across New York City (No Boundaries In General)",
+    fill = "People per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+```
+
+From our spatial plot we can see that Manhattan and the Bronx tends to have more census tracts with denser population compared to other boroughs. Staten Island shows census tracts with less dense population throughout. This analysis can give us an idea or suggests which areas tend to be "more favorable" in terms of living. 
+
+### Question 10: How many New Yorkers live in areas that could be described as ‘primarily commercial’? (Inline Answer) 
+
+To answer this question we first need to define which area is considered "primarily commercial". Appendix D, page 55 in our [Data dictionary](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/pluto_datadictionary.pdf?utm_source) for our PLUTO dataset has land use codes for each tax lot. According to the appendix, tax lots that have land use code 04 and 05 have land use categories: "Mixed Residential & Commercial Buildings" and "Commercial & Office Buildings" respectively. 
+
+Our data set has census tracts with each having many lots. We will only include census tracts that has the majority of its lots fall into category 04 or 05. These tracts will be considered areas as "primarily commercial". 
+
+One limitation that is worth noting is that some tracts may have small commercial lots and large residential lots. This mean a tract may have more lots that are commercial but their total area may not be more than the total area of the lots that are residential.
+
+```{r}
+# The following code filters out any census tracts where their number of commercial lots 50 percent or less of their total lots.
+
+nyc_commercial_tracts <- nyc_pluto |>
+  dplyr::filter(!is.na(bct2020)) |>
+  dplyr::mutate(
+    bct2020 = as.character(bct2020),
+    is_commercial = landuse %in% c(4, 5)
+  ) |>
+  dplyr::group_by(bct2020) |>
+  dplyr::summarise(
+    total_lots = dplyr::n(),
+    commercial_lots = sum(is_commercial, na.rm = TRUE),
+    commercial_lot_share = commercial_lots / total_lots,
+    .groups = "drop"
+  ) |>
+  dplyr::filter(commercial_lot_share > 0.50) |>
+  dplyr::arrange(dplyr::desc(commercial_lot_share))
+  
+# Now we bring in our ACS population estimate.
+nyc_commercial_tract_population <- nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  sf::st_drop_geometry() |>
+  dplyr::mutate(
+    bct2020 = paste0(
+      dplyr::recode(
+        substr(GEOID, 3, 5),
+        "005" = "2",
+        "047" = "3",
+        "061" = "1",
+        "081" = "4",
+        "085" = "5"
+      ),
+      substr(GEOID, 6, 11)
+    )
+  ) |>
+  dplyr::select(
+    bct2020,
+    NAME,
+    population = estimate
+  ) |>
+  dplyr::inner_join(
+    nyc_commercial_tracts,
+    by = "bct2020"
+  ) |>
+  dplyr::arrange(dplyr::desc(population))
+  
+# We look at the number of tracts that meets our criteria.
+nrow(nyc_commercial_tract_population)
+
+# The next code gives us the total estimated population across these tracts.
+sum(nyc_commercial_tract_population$population)
+
+# This Gives us our total estimated population of NYC.
+nyc_total_population <- nyc_tract_population |>
+  dplyr::filter(variable == "total_population") |>
+  dplyr::summarise(
+    total_population = sum(estimate, na.rm = TRUE)
+  ) |>
+  dplyr::pull(total_population)
+  
+# This code calculates the percentage of New Yorkers that lives in "primarily commercial areas".
+nyc_commercial_population_percentage <-
+  sum(nyc_commercial_tract_population$population) /
+  nyc_total_population * 100
+
+scales::percent(
+  nyc_commercial_population_percentage / 100,
+  accuracy = 0.01
+)
+
+```
+
+From our above results we see that the total number of New Yorkers that lives in areas that are "primarily commercial" are **`r scales::comma(sum(nyc_commercial_tract_population$population))`**. This result gives us an idea of how many New Yorkers live in these type of areas. This accounts for **`r scales::percent(nyc_commercial_population_percentage / 100, accuracy = 0.01)`** of New Yorkers.
+
+## Task 7: Atlas of American Communities Entry
+
+### Additional Analysis
+
+```{r}
+
+# Fact 2
+# We want to see top 5 neighborhoods in NYC with the highest percentage of people with Chinese ancestry.
+nyc_nta_chinese_share <- nyc_nta_population_sf |>
+  sf::st_drop_geometry() |>
+  dplyr::mutate(
+    chinese_population_share = dplyr::if_else(
+      !is.na(estimate_total_population) & estimate_total_population > 0,
+      estimate_chinese_population / estimate_total_population,
+      NA_real_
+    )
+  ) |>
+  dplyr::filter(!is.na(chinese_population_share)) |>
+  dplyr::arrange(dplyr::desc(chinese_population_share)) |>
+  dplyr::select(
+    NTAName,
+    BoroName,
+    estimate_total_population,
+    estimate_chinese_population,
+    chinese_population_share
+  ) |>
+  dplyr::slice_head(n = 5)
+
+head(nyc_nta_chinese_share, 5)
+
+# These set of codes creates our table for easier viewing.
+nyc_nta_chinese_share |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "NYC Neighborhoods with the Highest Chinese Population Shares",
+    subtitle = "2024 ACS 5-Year Estimates"
+  ) |>
+  gt::cols_label(
+    NTAName = "Neighborhood",
+    BoroName = "Borough",
+    estimate_total_population = "Total Population",
+    estimate_chinese_population = "Chinese Population",
+    chinese_population_share = "Chinese Population Share"
+  ) |>
+  gt::fmt_number(
+    columns = c(estimate_total_population, estimate_chinese_population),
+    decimals = 0,
+    use_seps = TRUE
+  ) |>
+  gt::fmt_percent(
+    columns = chinese_population_share,
+    decimals = 2
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+
+
+# Fact 3
+
+
+# The following code looks at neighborhood ranking in terms of number of chinese residents.
+nyc_nta_chinese_count <- nyc_nta_population_sf |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(!is.na(estimate_chinese_population)) |>
+  dplyr::arrange(dplyr::desc(estimate_chinese_population)) |>
+  dplyr::select(
+    NTAName,
+    BoroName,
+    chinese_population = estimate_chinese_population
+  ) |>
+  dplyr::slice_head(n = 5)
+
+nyc_nta_chinese_count
+
+# These set of codes creates our table for easier viewing of the ranking.
+nyc_nta_chinese_count |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "NYC Neighborhoods with the Largest Chinese Populations",
+    subtitle = "Top Five Neighborhoods, 2024 ACS 5-Year Estimates"
+  ) |>
+  gt::cols_label(
+    NTAName = "Neighborhood",
+    BoroName = "Borough",
+    chinese_population = "Chinese Population"
+  ) |>
+  gt::fmt_number(
+    columns = chinese_population,
+    decimals = 0,
+    use_seps = TRUE
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+  
+# The following code will also create a spatial plot regarding Fact 3 
+ 
+# We will now calculate Chinese population density.
+nyc_chinese_population_density <- nyc_tract_population |>
+  dplyr::filter(
+    variable == "chinese_population",
+    !is.na(estimate),
+    !is.na(geometry),
+    !sf::st_is_empty(geometry)
+  ) |>
+  sf::st_transform(2263) |>
+  dplyr::mutate(
+    area_sq_miles = as.numeric(sf::st_area(geometry)) / 27878400,
+    chinese_population_density = estimate / area_sq_miles
+  )
+
+# We will create borough outlines and labels
+nyc_boroughs <- nyc_nta |>
+  dplyr::group_by(BoroName) |>
+  dplyr::summarise(
+    geometry = sf::st_union(geometry),
+    .groups = "drop"
+  )
+
+nyc_borough_labels <- nyc_boroughs |>
+  dplyr::mutate(
+    geometry = sf::st_point_on_surface(geometry)
+  )
+
+# The first spatial plot will have borough and census tract outlines.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = "gray75",
+    linewidth = 0.08
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# We will also display the same plot without the boundary lines(regarding the census tracts) for other who may find that better to view.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City (No Census Boundaries)",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# Finally we will display the same plot one more time without borough outlines for anyone that also finds those outlines too distracting.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City (No Boundaries)",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# Fact 4
+
+# This code retrieves data from the U.S. census website and cache it.
+# The data is total population of people identifying with Chinese ancestry across the U.S.
+
+us_state_population_file <- fs::path(DATA_DIR, "us_state_population_2024_acs5.rds")
+
+if (fs::file_exists(us_state_population_file)) {
+  us_state_population <- readRDS(us_state_population_file)
+} else {
+  us_state_population <- tidycensus::get_acs(
+    geography = "state",
+    variables = c(
+      total_population = "B01003_001",
+      chinese_population = "B02018_002"
+    ),
+    year = 2024,
+    survey = "acs5",
+    geometry = TRUE
+  )
+
+  saveRDS(us_state_population, us_state_population_file)
+}
+
+# Here we inspect our dataset.  
+# We will first inspect the dataset that we will use.
+glimpse(us_state_population)
+
+# We will look at the population records and geometry/coordinate system.
+us_state_population |>
+  dplyr::count(variable)
+
+sf::st_crs(us_state_population)
+
+# Finally we will check for any missing (NA) and zero values for both population estimates and geometries.
+us_state_population |>
+  sf::st_drop_geometry() |>
+  dplyr::group_by(variable) |>
+  dplyr::summarise(
+    total_records = dplyr::n(),
+    missing_population = sum(is.na(estimate)),
+    zero_population = sum(estimate == 0, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+us_state_population |>
+  dplyr::summarise(
+    missing_geometry = sum(is.na(geometry)),
+    empty_geometry = sum(sf::st_is_empty(geometry))
+  )
+  
+# The following code restructures our dataset to make the calculations easier.
+us_state_population_wide <- us_state_population |>
+  sf::st_drop_geometry() |>
+  tidyr::pivot_wider(
+    id_cols = c(GEOID, NAME),
+    names_from = variable,
+    values_from = estimate
+  )  
+  
+# This code calculates the Chinese population density through the U.S.  
+us_chinese_population_density <- us_state_population |>
+  dplyr::filter(
+    variable == "chinese_population",
+    !is.na(estimate),
+    !is.na(geometry),
+    !sf::st_is_empty(geometry),
+    !NAME %in% c("District of Columbia", "Puerto Rico")
+  ) |>
+  dplyr::select(
+    GEOID,
+    NAME,
+    chinese_population = estimate,
+    geometry
+  ) |>
+  dplyr::left_join(
+    us_state_population_wide |>
+      dplyr::select(
+        GEOID,
+        total_population
+      ),
+    by = "GEOID"
+  ) |>
+  dplyr::filter(
+    !is.na(total_population),
+    total_population > 0
+  ) |>
+  sf::st_transform(9311) |>
+  dplyr::mutate(
+    area_sq_miles = as.numeric(sf::st_area(geometry)) / 2589988.110336,
+    chinese_population_density =
+      chinese_population / area_sq_miles
+  )  
+
+
+# This code ranks the top 5 states with total Chinese population.
+us_chinese_state_top5 <- us_chinese_population_density |>
+  sf::st_drop_geometry() |>
+  dplyr::arrange(dplyr::desc(chinese_population)) |>
+  dplyr::slice_head(n = 5) |>
+  dplyr::mutate(
+    rank = dplyr::row_number()
+  ) |>
+  dplyr::select(
+    rank,
+    state = NAME,
+    total_population,
+    chinese_population,
+    chinese_population_density
+  )
+
+us_chinese_state_top5
+
+# Here we create our table to help us visualize the rankings.
+us_chinese_state_top5 |>
+  gt::gt() |>
+  gt::tab_header(
+    title = "U.S. States with the Largest Chinese Populations",
+    subtitle = "Top Five States, 2024 ACS 5-Year Estimates"
+  ) |>
+  gt::cols_label(
+    rank = "Rank",
+    state = "State",
+    total_population = "Total Population",
+    chinese_population = "Chinese Population",
+    chinese_population_density = "Chinese Residents per Sq. Mile"
+  ) |>
+  gt::fmt_number(
+    columns = c(
+      total_population,
+      chinese_population,
+      chinese_population_density
+    ),
+    decimals = 0,
+    use_seps = TRUE
+  ) |>
+  gt::opt_row_striping() |>
+  gt::tab_options(
+    row.striping.background_color = "#D9D9D9"
+  )
+  
+# Here we create our State level density map.
+ggplot2::ggplot(us_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = "gray75",
+    linewidth = 0.15
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma()
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across the United States",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+```
+
+### Welcomed by the New Colossus: An Atlas of American Communities.
+
+In this issue we will be talking about Chinese Americans from their first wave of immigration to where they are now in The Unites States (U.S.). We will also talk specifically about New York City which is considered one the most diverse cities in the country. 
+
+According to an article in History.com [Asian American Milestones: Timeline](https://www.history.com/articles/asian-american-timeline) the first wave of Asian Immigration happened in the mid 1800s. Among the immigrants were people from China. 
+
+**Fact 1**
+
+One interesting fact is that when it comes to large metropolitan areas like NYC, we see that today the top areas where you will find Chinese Americans happens to be in California. According to an earlier analysis where we ranked the top 5 metro area (excluding NYC), that has the largest share of Chinese-American population, four of those areas were in California. Out of those four, we had a percentage of **`r scales::percent(cbsa_chinese_share_top5$chinese_population_share[2], accuracy = 0.01)`** ,**`r scales::percent(cbsa_chinese_share_top5$chinese_population_share[3], accuracy = 0.01)`**, and **`r scales::percent(cbsa_chinese_share_top5$chinese_population_share[4], accuracy = 0.01)`** of Chinese Americans found in their respective areas (**`r cbsa_chinese_share_top5$NAME[2]`**, **`r cbsa_chinese_share_top5$NAME[3]`**, and **`r cbsa_chinese_share_top5$NAME[4]`**. That means for each of these areas at least 1 in 10 individual is of Chinese ancestry!
+
+According to an article from the National Park Service, [Locke and Walnut Grove: Havens for Early Asian Immigrants in California (Teaching with Historic Places)](https://home.nps.gov/articles/000/locke-and-walnut-grove-havens-for-early-asian-immigrants-in-california-teaching-with-historic-places.htm?utm_source), one of the first major driving force for Chinese immigration was the California Gold Rush. The fact that we see the top metro areas (excluding NYC) when it comes to having Chinese Americans, being in California, suggests that many Chinese Americans decided to settle throughout that state.
+
+**Fact 2**
+
+We did an additional analysis where we looked at percentage share of people with Chinese ancestry when it come to neighborhoods in NYC, we ranked the top 5. Our top 5 neighborhood are **`r nyc_nta_chinese_share$NTAName[1]`**, **`r nyc_nta_chinese_share$NTAName[2]`**, **`r nyc_nta_chinese_share$NTAName[3]`**, **`r nyc_nta_chinese_share$NTAName[4]`**, and **`r nyc_nta_chinese_share$NTAName[5]`**, with percentage share of **`r scales::percent(nyc_nta_chinese_share$chinese_population_share[1], accuracy = 0.01)`**, **`r scales::percent(nyc_nta_chinese_share$chinese_population_share[2], accuracy = 0.01)`**, **`r scales::percent(nyc_nta_chinese_share$chinese_population_share[3], accuracy = 0.01)`**, **`r scales::percent(nyc_nta_chinese_share$chinese_population_share[4], accuracy = 0.01)`**, and **`r scales::percent(nyc_nta_chinese_share$chinese_population_share[5], accuracy = 0.01)`** respectively.
+
+An interesting fact is that for **`r nyc_nta_chinese_share$NTAName[1]`**, at least 9 of every 10 individual is of Chinese heritage! Granted the neighborhood does have a much smaller population relative to the other neighborhood on the list. 
+
+In another article [Chinatown and Little Italy Historic District New York, New York](https://home.nps.gov/places/new-york-chinatown-and-little-italy-historic-district.htm?utm_source) found in the National Park Service website, it was in the 1870s that Chinese residents started concentrating around Mott street and south of Canal street, which is in what we know as Chinatown today. Its interesting to see this area still having a high percentage of Chinese residents.
+
+**Fact 3**
+
+This leads us to fact 3, which neighborhoods actually have the highest amount of Chinese residents? We did another analysis that look at exactly that, and found **`r nyc_nta_chinese_count$NTAName[1]`**, had the largest population of Chinese residents which is **`r scales::comma(nyc_nta_chinese_count$chinese_population[1])`**. **`r nyc_nta_chinese_count$NTAName[2]`** follows closely behind with **`r scales::comma(nyc_nta_chinese_count$chinese_population[2])`** residents. Its nice to see that China town also still have a high number of Chinese resident with the area, coming in third place of our ranking.
+Below we can see a map of our population density regarding residents of Chinese heritage through New York.
+
+```{r}
+#| echo: false
+
+# The following code will also create a spatial plot regarding Fact 3  
+# We will now calculate Chinese population density
+nyc_chinese_population_density <- nyc_tract_population |>
+  dplyr::filter(
+    variable == "chinese_population",
+    !is.na(estimate),
+    !is.na(geometry),
+    !sf::st_is_empty(geometry)
+  ) |>
+  sf::st_transform(2263) |>
+  dplyr::mutate(
+    area_sq_miles = as.numeric(sf::st_area(geometry)) / 27878400,
+    chinese_population_density = estimate / area_sq_miles
+  )
+
+# We will create borough outlines and labels
+nyc_boroughs <- nyc_nta |>
+  dplyr::group_by(BoroName) |>
+  dplyr::summarise(
+    geometry = sf::st_union(geometry),
+    .groups = "drop"
+  )
+
+nyc_borough_labels <- nyc_boroughs |>
+  dplyr::mutate(
+    geometry = sf::st_point_on_surface(geometry)
+  )
+
+# The first spatial plot will have borough and census tract outlines.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = "gray75",
+    linewidth = 0.08
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# We will also display the same plot without the boundary lines(regarding the census tracts) for other who may find that better to view.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "black",
+    linewidth = 1
+  ) +
+  ggplot2::geom_sf(
+    data = nyc_boroughs,
+    fill = NA,
+    color = "white",
+    linewidth = 0.5
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City (No Census Boundaries)",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+
+# Finally we will display the same plot one more time without borough outlines for anyone that also finds those outlines too distracting.
+ggplot2::ggplot(nyc_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = NA
+  ) +
+  ggplot2::geom_sf_label(
+    data = nyc_borough_labels,
+    ggplot2::aes(label = BoroName),
+    color = "white",
+    fill = "black",
+    alpha = 0.7,
+    linewidth = 0,
+    size = 3,
+    fontface = "bold"
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma(),
+    breaks = seq(0, 300000, by = 50000)
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across New York City (No Boundaries)",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+  
+```
+
+From our above graphs we can see how certain areas have a higher concentration of Chinese resident, mainly in the Manhattan, Queens, and Brooklyn boroughs. Connecting with history the last two facts/analysis suggests how Chinese residents started to spread and settle through out the other parts of NYC since their initial wave in Chinatown. We can infer that a lot of them still stayed within the Manhattan borough. 
+
+Its worth noting that these are only suggestions and inferences, our data does not distinguish between migration and later immigration waves. These density are most like results of a mixture of both cases.
+
+Of course our analysis wouldn't be complete without talking about the number of Chinese residents across the U.S.
+
+**Fact 4**
+
+Our analysis shows that **`r us_chinese_state_top5$state[1]`** is the top state with most Chinese residents with an estimated count of **`r scales::comma(us_chinese_state_top5$chinese_population[1])`**. **`r us_chinese_state_top5$state[2]`** follows behind with an estimated population count of **`r scales::comma(us_chinese_state_top5$chinese_population[2])`**. Each of our bottom three states among our top 5 rankings have an estimated population of Chinese resident between **`r scales::comma(round(us_chinese_state_top5$chinese_population[3], -5))`**, to **`r scales::comma(round(us_chinese_state_top5$chinese_population[5], -5))`**
+
+We also present a density map across the whole country
+
+```{r}
+#| echo: false
+# Here we create our State level density map.
+ggplot2::ggplot(us_chinese_population_density) +
+  ggplot2::geom_sf(
+    ggplot2::aes(fill = chinese_population_density),
+    color = "gray75",
+    linewidth = 0.15
+  ) +
+  ggplot2::scale_fill_viridis_c(
+    option = "plasma",
+    labels = scales::label_comma()
+  ) +
+  ggplot2::labs(
+    title = "Chinese Population Density Across the United States",
+    fill = "Chinese Residents per\nSquare Mile"
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.text = ggplot2::element_text(size = 8),
+    legend.title = ggplot2::element_text(size = 9)
+  )
+```
+
+From our map we see that West and East coast have the population density. This corresponds to what the article
+[Chinatown and Little Italy Historic District New York, New York](https://home.nps.gov/places/new-york-chinatown-and-little-italy-historic-district.htm?utm_source) was saying that in response to growing discrimination and violence against Chinese immigrants, many stared heading towards the East to larger diverse cities such as New York. Once again it is worth nothing our map and the data its based off doesn't show the actual migration but we can draw an inference and say its the result of it.
+
+All in all this was small glimpse though a window that shows the location of one the many ethnic groups that resides in the U.S. and how it may connect to the history of this group. 
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+AI was used to write the code in this project (including text found inside tables and graphs), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.
+
+:::
