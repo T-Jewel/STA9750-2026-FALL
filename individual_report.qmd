@@ -1,0 +1,127 @@
+---
+title: "Team Nexus Specific Question (SQ) 4:  Which NYC areas generates the most waste on a ranking basis and is their a relation to environmental pollution?"
+format: html
+---
+
+In this SQ we tackled our overarching question (OQ) by looking at waste generation and environmental pollution from a location perspective. Our goal is to see how various areas differ regarding waste generation, pollution levels, as well as if there is any relationship between them. This segment will be divided into 3 sub-segments: Data Acquisition, Analysis/Findings, and Finding Limitation/Recommendation.
+
+In Data Acquisition we will introduce the datasets that will be used as well as their limitations. For Analysis and Findings we will discuss multiple analysis, our results, and the inferences we made. Finally, in Limitation/Recommendation, we conclude our report regarding this specific SQ by addressing limitations to our findings and provide recommendations for future projects. 
+
+```{r}
+# Install/Loads any required library 
+packages <- c("tidycensus", "tidyverse", "sf", "tigris", "here", "gt")
+
+for (package in packages) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    install.packages(package)
+  }
+  library(package, character.only = TRUE)
+}
+```
+
+## Data Acquisition
+In the following set of codes we acquire and load in multiple datasets regarding population, location, waste, and pollution.
+For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One particular limitation regarding this data is that these are estimated population rather than exact. The data is based off the  ACS 5 - year estimates from year 2020 to 2024. 
+
+```{r}
+# Retrieves the population estimates from ACS.
+# This will allows us to later divide NYC estimated population by our desired areas. 
+
+# We first check if our ACS population data exists. If it doesn't, we download the required data and cache the file. 
+acs_file <- here::here(
+  "data",
+  "Team_Nexus_SQ_4",
+  "nyc_tract_population_acs_2024.csv"
+)
+
+if (file.exists(acs_file)) {
+  nyc_tract_population <- read_csv(
+    acs_file,
+    col_types = cols(GEOID = col_character()),
+    show_col_types = FALSE
+  )
+} else {
+  nyc_tract_population <- get_acs(
+    geography = "tract",
+    variables = c(population = "B01003_001"),
+    state = "NY",
+    county = c("Bronx", "Kings", "New York", "Queens", "Richmond"),
+    year = 2024,
+    survey = "acs5",
+    output = "tidy",
+    geometry = FALSE
+  )
+
+  write_csv(nyc_tract_population, acs_file)
+}
+
+glimpse(nyc_tract_population)
+
+#Inspect our retrieved dataset to make sure everything was downloaded and saved properly.
+glimpse(nyc_tract_population)
+```
+
+When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC's 59 CDs. The dataset we used to look at these areas is the [2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table](https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data) provided by the Department of City Planning (DCP). This data set shows the relationship between the 2020 census tract and 2020 CDTA. 
+
+Another dataset (that was not used) was the "2020 Community District Tabulation Areas (CDTAs)". We used the [DCP metadata pdf](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nycdta2020_metadata.pdf?utm_source) that is associated with this dataset to state that our CDTA data are approximations of the CD boundaries. We used this PDF to state this limitation because it describes the CDTA geography used in our "2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table". 
+
+```{r}
+# Here we load our CDTA data
+# This will help us identify the areas that we want to split our population by
+cdta_crosswalk <- read_csv(
+  here::here("data", "Team_Nexus_SQ_4", "2020_Census_Tracts_to_2020_NTAs_and_CDTAs_Equivalency_20261116.csv"),
+  show_col_types = FALSE
+) %>%
+  transmute(
+    GEOID = as.character(GEOID),
+    CDTA_code = CDTACode,
+    CDTA_name = CDTAName,
+    CDTA_type = CDTAType
+  ) %>%
+  filter(CDTA_type == "CD")
+
+# Inspect our filtered/mutated dataset
+glimpse(cdta_crosswalk)
+
+# Matches our ACS data with the CDTA data by the census tract identification number
+# Calculate population by community district
+population_by_cd <- nyc_tract_population %>%
+  inner_join(cdta_crosswalk, by = "GEOID") %>%
+  group_by(CDTA_code, CDTA_name) %>%
+  summarise(
+    population = sum(estimate, na.rm = TRUE),
+    tract_count = n(),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    borough = case_when(
+      str_sub(CDTA_code, 1, 2) == "BX" ~ "Bronx",
+      str_sub(CDTA_code, 1, 2) == "BK" ~ "Brooklyn",
+      str_sub(CDTA_code, 1, 2) == "MN" ~ "Manhattan",
+      str_sub(CDTA_code, 1, 2) == "QN" ~ "Queens",
+      str_sub(CDTA_code, 1, 2) == "SI" ~ "Staten Island"
+    ),
+    community_district = str_sub(CDTA_code, 3, 4)
+  ) %>%
+  select(
+    borough,
+    community_district,
+    population,
+    tract_count,
+    CDTA_name
+  ) %>%
+  arrange(
+    factor(borough, levels = c(
+      "Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"
+    )),
+    as.integer(community_district)
+  )
+
+# Inspect our newly created dataset
+nrow(population_by_cd)
+
+population_by_cd %>%
+  count(borough)
+```
+
+
