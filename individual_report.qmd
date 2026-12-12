@@ -30,7 +30,7 @@ For population, we will be using data from the American Community Survey (ACS) f
 # We first check if our ACS population data exists. If it doesn't, we download the required data and cache the file. 
 acs_file <- here::here(
   "data",
-  "Team_Nexus_SQ_4",
+  "individual_report",
   "nyc_tract_population_acs_2024.csv"
 )
 
@@ -67,9 +67,9 @@ Another dataset (that was not used) was the "2020 Community District Tabulation 
 
 ```{r}
 # Here we load our CDTA data
-# This will help us identify the areas that we want to split our population by
+# This will help us identify the areas that we want to aggregate our estimated population by
 cdta_crosswalk <- read_csv(
-  here::here("data", "Team_Nexus_SQ_4", "2020_Census_Tracts_to_2020_NTAs_and_CDTAs_Equivalency_20261116.csv"),
+  here::here("data", "individual_report", "2020_Census_Tracts_to_2020_NTAs_and_CDTAs_Equivalency_20261116.csv"),
   show_col_types = FALSE
 ) %>%
   transmute(
