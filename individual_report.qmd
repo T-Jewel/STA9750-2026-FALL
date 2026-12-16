@@ -355,7 +355,7 @@ ggplot(
   coord_flip() +
   scale_y_continuous(
     labels = scales::comma,
-    expand = expansion(mult = c(0, 0.12))
+    expand = expansion(mult = c(0, 0.25))
   ) +
   labs(
     title = "Top 10 NYC Community Districts by Total Waste Collection (2025)",
@@ -364,3 +364,229 @@ ggplot(
   ) +
   theme_minimal()
 ```
+
+Looking at our charts we can already see that Queens 07 ranked the highest when it comes to refuse-only and total waste collected. Furthermore Brooklyn 11 moved from 3rd to 2nd place when we add in the other waste to compute our total waste. We can infer that the district generates enough  non-refuse waste for it to move up in the rankings. 
+
+Finally when we include the other categories we see that Manhattan 10 and Brooklyn 08 dropped from the top 10 while Staten Island 03 and 01 entered as 8th and 9th place respectively. This may suggest that  Manhattan 10 and Brooklyn 08 does not generate enough non-refuse waste for it to maintain its top 10 ranking. 
+
+Now that we saw how our rankings are, lets take a look at what happens when we add population to the mixture. We plan to look at several aspects. Does the most populated district also happens to generate the most waste? How does our ranking change when we adjust for population? 
+
+We will achieve this by joining our DSNY dataset with the "population by cd" dataset that we created in the beginning. 
+
+There are two limitations that we need to note. First, we are still looking at the 2025 year while our population are estimates based of the years 2020 to 2024. Therefore when we calculate waste collected per residents they will be treated as an approximation.
+
+Second, the DSNY CD definition may be different from the CD definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 community districts, and the DSNY uses community districts as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.
+
+```{r}
+# We first join our two datasets.
+dsny_2025_population <- dsny_2025_cd %>%
+  left_join(
+    population_by_cd,
+    by = c(
+      "BOROUGH" = "borough",
+      "COMMUNITYDISTRICT" = "community_district"
+    )
+  )
+  
+# Here we inspect our joined dataset for any missing values and that all 59 districts are still present.
+dsny_2025_population %>%
+  summarise(
+    total_districts = n(),
+    missing_population = sum(is.na(population)),
+    missing_cdta_names = sum(is.na(CDTA_name))
+  )
+# Check for any duplicate districts.
+dsny_2025_population %>%
+  count(BOROUGH, COMMUNITYDISTRICT) %>%
+  filter(n > 1)
+# Inspect our population values and district names.
+dsny_2025_population %>%
+  select(BOROUGH, COMMUNITYDISTRICT, population, CDTA_name) %>%
+  arrange(BOROUGH, COMMUNITYDISTRICT) %>%
+  print(n = Inf)
+  
+# We now calculate the waste collection per resident.
+# We perform two separate calculations: refuse-only and total waste.
+dsny_2025_population <- dsny_2025_population %>%
+  mutate(
+    refuse_tons_per_resident = refuse_tons / population,
+    total_tons_per_resident = total_collected_tons / population
+  )
+  
+# Finally we create our rankings.
+dsny_2025_population <- dsny_2025_population %>%
+  mutate(
+    population_rank = min_rank(desc(population)),
+    refuse_per_resident_rank = min_rank(desc(refuse_tons_per_resident)),
+    total_per_resident_rank = min_rank(desc(total_tons_per_resident))
+  )
+
+# The following code ranks our district by population
+
+# We will be looking at the top 10.
+population_ranking_table <- dsny_2025_population %>%
+  arrange(population_rank) %>%
+  slice_head(n = 10) %>%
+  select(
+    BOROUGH,
+    COMMUNITYDISTRICT,
+    population,
+    population_rank
+  ) %>%
+  gt() %>%
+  cols_label(
+    BOROUGH = "Borough",
+    COMMUNITYDISTRICT = "Community District",
+    population = "Estimated Population",
+    population_rank = "Population Rank"
+  ) %>%
+  fmt_number(
+    columns = population,
+    decimals = 0,
+    use_seps = TRUE
+  ) %>%
+  tab_header(
+    title = "Top 10 NYC Community Districts by Population",
+    subtitle = "2024 ACS 5-Year Estimates"
+  ) %>%
+  tab_options(
+    row.striping.include_table_body = TRUE
+  )
+
+population_ranking_table
+```
+
+From our above table and the rankings we did prior, one interesting observation is that Queens District 07 consistently ranked in the top 3 when it comes to only refuse collected, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.
+
+Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked  5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors are contributing (and having a higher influence) to the waste generation for this district. Given this observation, we predict that this district, will have a lower ranking when it comes to waste collected per resident.
+
+It is safe to assume that residential population (though an important factor) is not the only factor when it comes to waste generation. For example Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. We say this because it appears as the top 3 when it comes to waste collection for refuse-only and total waste, but does not even make it to top 10 when we look at its population ranking.
+
+```{r}
+# Our next set of codes will calculate waste collection per resident for each district and rank them.
+
+# Identify the top 10 district regarding only-refuse collected per resident.
+refuse_per_resident_plot <- ggplot(
+  dsny_2025_population %>% filter(refuse_per_resident_rank <= 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), refuse_tons_per_resident),
+    y = refuse_tons_per_resident
+  )
+) +
+  geom_col(fill = "steelblue") +
+  geom_text(
+    aes(label = round(refuse_tons_per_resident, 3)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::number_format(accuracy = 0.001),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Refuse Collection per Resident (2025)",
+    x = "Community District",
+    y = "Refuse Collected per Resident (Tons)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      size = 12,
+      margin = margin(b = 15)
+    )
+  )
+
+refuse_per_resident_plot
+
+# Identify the top 10 district regarding total waste collected per resident.
+total_per_resident_plot <- ggplot(
+  dsny_2025_population %>% filter(total_per_resident_rank <= 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), total_tons_per_resident),
+    y = total_tons_per_resident
+  )
+) +
+  geom_col(fill = "darkorange") +
+  geom_text(
+    aes(label = round(total_tons_per_resident, 3)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::number_format(accuracy = 0.001),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Total Waste Collection per Resident (2025)",
+    x = "Community District",
+    y = "Total Waste Collected per Resident (Tons)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      size = 12,
+      margin = margin(b = 15)
+    )
+  )
+
+total_per_resident_plot
+
+# Looks to see if districts with higher population generally have higher refuse - only collected.
+# The scatter plots are created and the correlations are presented to help us visualize the relationship.
+population_refuse_plot <- ggplot(
+  dsny_2025_population,
+  aes(
+    x = population,
+    y = refuse_tons
+  )
+) +
+  geom_point() +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "steelblue"
+  ) +
+  labs(
+    title = "Population vs. Refuse Collection by Community District (2025)",
+    x = "Estimated Population",
+    y = "Refuse Collected (Tons)"
+  ) +
+  theme_minimal()
+
+dsny_2025_population %>%
+  summarise(
+    refuse_correlation = cor(population, refuse_tons),
+  ) 
+
+population_refuse_plot
+
+# Looks to see if districts with higher population generally have higher total waste collected.
+# The scatter plots are created and the correlations are presented to help us visualize the relationship.
+population_total_plot <- ggplot(
+  dsny_2025_population,
+  aes(
+    x = population,
+    y = total_collected_tons
+  )
+) +
+  geom_point() +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "darkorange"
+  ) +
+  labs(
+    title = "Population vs. Total Waste Collection by Community District (2025)",
+    x = "Estimated Population",
+    y = "Total Waste Collected (Tons)"
+  ) +
+  theme_minimal()
+  
+dsny_2025_population %>%
+  summarise(
+    total_correlation = cor(population, total_collected_tons)
+  )  
+
+population_total_plot
+```
+
