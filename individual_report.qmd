@@ -456,11 +456,15 @@ population_ranking_table <- dsny_2025_population %>%
 population_ranking_table
 ```
 
-From our above table and the rankings we did prior, one interesting observation is that Queens District 07 consistently ranked in the top 3 when it comes to only refuse collected, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.
+From our above table and the rankings we did prior, one interesting observation is that Queens 07 consistently ranked in the top 3 when it comes to only refuse collected, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.
 
-Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked  5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors are contributing (and having a higher influence) to the waste generation for this district. Given this observation, we predict that this district, will have a lower ranking when it comes to waste collected per resident.
+Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked  5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors are contributing to the waste generation for this district. Given this observation, we predict that this district, will have a lower ranking when it comes to waste collected per resident.
 
-It is safe to assume that residential population (though an important factor) is not the only factor when it comes to waste generation. For example Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. We say this because it appears as the top 3 when it comes to waste collection for refuse-only and total waste, but does not even make it to top 10 when we look at its population ranking.
+We do see that half of the top 10 populated districts, also appeared in our top 10 rankings for refuse only and total waste collection. Such districts are: Manhattan 08, Brooklyn 01, and 12.
+
+Finally, Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. We say this because it appears as the top 3 when it comes to waste collection for refuse-only and total waste, but does not even make it to top 10 when we look at its population ranking.
+
+Given what we saw regarding Brooklyn 11 and half of our top 10 populated districts having high waste collections, we can infer that residential population (though an important factor) is not the only factor when it comes to waste generation.Highly populated districts due tend to generate more waste more or less, but other factors are influential.
 
 ```{r}
 # Our next set of codes will calculate waste collection per resident for each district and rank them.
@@ -590,3 +594,21 @@ dsny_2025_population %>%
 population_total_plot
 ```
 
+When looking at our results above, one of the first things we checked is if Queens 12 would appear in the top 10 rankings. As we predicted, it did not. Thus further supporting that other factors having an influence to the waste it generates than just population alone. 
+
+Another observation worth noting is Bronx 02 being ranked the highest for both refuse-only per resident, and total waste per resident. It's interesting to see this given that it does not appear in the top 10 rankings for estimated population. The same observation applies to Brooklyn 08.
+
+Bronx 02 is different in that it has 1.72 tons of refuse and 1.817 tons of total waste collected per estimated resident, while the other districts are relatively lower and closer to each other. This district could be a potential outlier.
+
+Interestingly Queens 07 is ranked ninth and eighth  for refuse only and total waste collected per resident respectively, despite being ranked first when population estimate was not part of the calculations. Once again suggesting other factors contributing to the waste generation.
+
+Looking at our scatter plots for estimated population versus annual refuse and total waste collected, we do see that there is a positive relationship. The relationship is moderately positive regarding both scenarios with the relationship regarding total waste being stronger. 
+
+We can infer that there is a positive relationship between populations and waste generation. However, population alone does not fully contribute to the overall waste generation. CDs that were more populated tend to be lower in our per resident rankings.
+
+
+Now that we have looked at the rankings of district regarding waste collection, how these ranking change when adding population to the mix, and the relationship between them, we will now look at the relation these districts have to environmental pollution. 
+
+Some aspects we will look at: does districts with higher waste collection have higher pollution levels? Are districts with high pollution level, heavily populated districts? Is their a relationship between heavily populated districts that has high waste collection with pollution levels?
+
+This is where we will bring in our Air Quality dataset. When we first the datset
