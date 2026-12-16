@@ -158,7 +158,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In this SQ we tackled our overarching question (OQ) by looking at waste generation and environmental pollution from a location perspective. Our goal is to see how various areas differ regarding waste generation, pollution levels, as well as if there is any relationship between them. This segment will be divided into 3 sub-segments: Data Acquisition, Analysis/Findings, and Finding Limitation/Recommendation.</p>
 <p>In Data Acquisition we will introduce the datasets that will be used as well as their limitations. For Analysis and Findings we will discuss multiple analysis, our results, and the inferences we made. Finally, in Limitation/Recommendation, we conclude our report regarding this specific SQ by addressing limitations to our findings and provide recommendations for future projects.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install/Loads any required library </span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install/Loads any required library. </span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>packages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tidycensus"</span>, <span class="st">"tidyverse"</span>, <span class="st">"sf"</span>, <span class="st">"tigris"</span>, <span class="st">"here"</span>, <span class="st">"gt"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (package <span class="cf">in</span> packages) {</span>
@@ -249,9 +249,10 @@ $ moe      &lt;dbl&gt; 1354, 683, 974, 602, 308, 359, 14, 14, 805, 807, 632, 9, 
 </div>
 <p>When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC’s 59 CDs. The dataset we used to look at these areas is the <a href="https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data">2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table</a> provided by the Department of City Planning (DCP). This data set shows the relationship between the 2020 census tract and 2020 CDTA.</p>
 <p>Another dataset (that was not used) was the “2020 Community District Tabulation Areas (CDTAs)”. We used the <a href="https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nycdta2020_metadata.pdf?utm_source">DCP metadata pdf</a> that is associated with this dataset to state that our CDTA data are approximations of the CD boundaries. We used this PDF to state this limitation because it describes the CDTA geography used in our “2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table”.</p>
+<p>With both the ACS and CDTA data, we will aggregate our estimated population by CDs.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Here we load our CDTA data</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This will help us identify the areas that we want to aggregate our estimated population by</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Here we load our CDTA data.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This will help us identify the areas that we want to aggregate our estimated population by.</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>cdta_crosswalk <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"individual_report"</span>, <span class="st">"2020_Census_Tracts_to_2020_NTAs_and_CDTAs_Equivalency_20261116.csv"</span>),</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
@@ -264,7 +265,7 @@ $ moe      &lt;dbl&gt; 1354, 683, 974, 602, 308, 359, 14, 14, 805, 807, 632, 9, 
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(CDTA_type <span class="sc">==</span> <span class="st">"CD"</span>)</span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect our filtered/mutated dataset</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect our filtered/mutated dataset.</span></span>
 <span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(cdta_crosswalk)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 2,305
@@ -274,8 +275,8 @@ $ CDTA_code &lt;chr&gt; "BX01", "BX01", "BX01", "BX01", "BX01", "BX01", "BX01", 
 $ CDTA_name &lt;chr&gt; "BX01 Melrose-Mott Haven-Port Morris (CD 1 Approximation)", …
 $ CDTA_type &lt;chr&gt; "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", …</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matches our ACS data with the CDTA data by the census tract identification number</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate population by community district</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matches our ACS data with the CDTA data by the census tract identification number.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate population by community district.</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>population_by_cd <span class="ot">&lt;-</span> nyc_tract_population <span class="sc">%&gt;%</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cdta_crosswalk, <span class="at">by =</span> <span class="st">"GEOID"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(CDTA_code, CDTA_name) <span class="sc">%&gt;%</span></span>
@@ -308,7 +309,7 @@ $ CDTA_type &lt;chr&gt; "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "C
 <span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.integer</span>(community_district)</span>
 <span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect our newly created dataset</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspects our newly created dataset.</span></span>
 <span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(population_by_cd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 59</code></pre>
@@ -326,6 +327,162 @@ $ CDTA_type &lt;chr&gt; "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "C
 5 Staten Island     3</code></pre>
 </div>
 </div>
+<p>The next data set that will be loaded in is the <a href="https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data">DSNY Monthly Tonnage Data</a> provided by the Department of Sanitation. This dataset shows the various waste collected in distrct and borough level. We will use this dataset as a “proxy” for waste generation.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bring in DSNY tonnage dataset.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>dsny_tonnage <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"individual_report"</span>, <span class="st">"DSNY_Monthly_Tonnage_Data_20261111.csv"</span>),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspects our DSNY dataset.</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(dsny_tonnage)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 25,355
+Columns: 12
+$ MONTH               &lt;chr&gt; "2026 / 10", "2026 / 10", "2026 / 10", "2026 / 10"…
+$ BOROUGH             &lt;chr&gt; "Bronx", "Bronx", "Bronx", "Bronx", "Bronx", "Bron…
+$ COMMUNITYDISTRICT   &lt;chr&gt; "01", "02", "03", "04", "05", "06", "07", "08", "0…
+$ REFUSETONSCOLLECTED &lt;dbl&gt; 3510.3, 8104.7, 2283.0, 4354.0, 3699.8, 3476.9, 40…
+$ PAPERTONSCOLLECTED  &lt;dbl&gt; 242.4, 293.9, 147.3, 248.5, 252.8, 192.9, 293.6, 3…
+$ MGPTONSCOLLECTED    &lt;dbl&gt; 126.2, 254.6, 132.2, 275.3, 305.1, 159.0, 420.9, 3…
+$ RESORGANICSTONS     &lt;dbl&gt; 23.9, 21.1, 21.7, 24.3, 21.0, 14.8, 53.6, 152.5, 1…
+$ SCHOOLORGANICTONS   &lt;dbl&gt; 85.6, 86.3, 120.7, NA, 79.8, 60.0, NA, 58.0, 80.0,…
+$ LEAVESORGANICTONS   &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ XMASTREETONS        &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ OTHERORGANICSTONS   &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
+$ BOROUGH_ID          &lt;dbl&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3,…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We want to see which months and years are available in this dataset.</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>dsny_tonnage <span class="sc">%&gt;%</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(MONTH) <span class="sc">%&gt;%</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(MONTH)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 438 × 1
+   MONTH    
+   &lt;chr&gt;    
+ 1 1990 / 01
+ 2 1990 / 06
+ 3 1990 / 07
+ 4 1990 / 08
+ 5 1990 / 09
+ 6 1990 / 10
+ 7 1990 / 11
+ 8 1990 / 12
+ 9 1991 / 01
+10 1991 / 02
+# ℹ 428 more rows</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This allows us to check how that the dataset is organized geographically and if all 59 districts of NYC are represented.</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>dsny_tonnage <span class="sc">%&gt;%</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(BOROUGH, COMMUNITYDISTRICT)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 59 × 3
+   BOROUGH COMMUNITYDISTRICT     n
+   &lt;chr&gt;   &lt;chr&gt;             &lt;int&gt;
+ 1 Bronx   01                  427
+ 2 Bronx   02                  427
+ 3 Bronx   03                  426
+ 4 Bronx   04                  427
+ 5 Bronx   05                  427
+ 6 Bronx   06                  430
+ 7 Bronx   07                  427
+ 8 Bronx   08                  428
+ 9 Bronx   09                  430
+10 Bronx   10                  430
+# ℹ 49 more rows</code></pre>
+</div>
+</div>
+<p>Looking at our above output we do notice certain columns with “NA” values. These will be handle accordingly when we later perform our analysis.</p>
+<p>Finally, we will now bring in our data related to pollution. There are two dataets that we will use.</p>
+<p>The first one is the <a href="https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data">Air Quality and Health Impacts</a> provided by the Department of Health and Mental Hygiene (DOHMH). This dataset reports concentration of various pollutants found in the air across various neighborhoods.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code brings in our Air Quality and Health Impacts dataset.</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>air_quality <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"individual_report"</span>, <span class="st">"Air_Quality_and_Health_Impacts_20261111.csv"</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># We now inspect our dataset to get an idea of how it is organized.</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(air_quality)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 19,827
+Columns: 12
+$ `Unique ID`      &lt;dbl&gt; 979194, 980097, 980098, 980099, 980100, 980101, 98010…
+$ `Indicator ID`   &lt;dbl&gt; 1427, 1431, 1431, 1431, 1431, 1431, 1431, 1431, 1431,…
+$ Name             &lt;chr&gt; "Fine particles (PM 2.5)", "Nitrogen dioxide (NO2)", …
+$ Measure          &lt;chr&gt; "Winter mean", "Annual mean", "Annual mean", "Annual …
+$ `Measure Info`   &lt;chr&gt; "mcg/m3", "ppb", "ppb", "ppb", "ppb", "ppb", "ppb", "…
+$ `Geo Type Name`  &lt;chr&gt; "UHF34", "UHF34", "UHF34", "UHF34", "UHF34", "UHF34",…
+$ `Geo Join ID`    &lt;dbl&gt; 104, 304, 303, 302, 301, 211, 210, 209, 208, 207, 206…
+$ `Geo Place Name` &lt;chr&gt; "Pelham - Throgs Neck", "Upper West Side", "East Harl…
+$ `Time Period`    &lt;chr&gt; "2024", "2024", "2024", "2024", "2024", "2024", "2024…
+$ Start_Date       &lt;chr&gt; "01/01/2024", "01/01/2024", "01/01/2024", "01/01/2024…
+$ `Data Value`     &lt;dbl&gt; 5.834572, 18.288730, 16.184849, 16.521823, 16.264552,…
+$ Message          &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We also want to inspect what periods are available, so that we can see if we can align the same time periods with our other datasets.</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>air_quality <span class="sc">%&gt;%</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(<span class="st">`</span><span class="at">Time Period</span><span class="st">`</span>, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="cn">Inf</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 22 × 2
+   `Time Period`     n
+   &lt;chr&gt;         &lt;int&gt;
+ 1 2019           1472
+ 2 2010           1308
+ 3 2011           1201
+ 4 2014           1083
+ 5 2015           1040
+ 6 2013           1036
+ 7 2009            987
+ 8 2012            987
+ 9 2016            987
+10 2017            987
+11 2018            987
+12 2020            987
+13 2021            987
+14 2022            987
+15 2023            987
+16 2024            987
+17 2005-2007       480
+18 2009-2011       480
+19 2012-2014       480
+20 2015-2017       480
+21 2017-2019       480
+22 2005            417</code></pre>
+</div>
+</div>
+<p>The second dataset is the <a href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&amp;MeasureID=1428&amp;GeoType=CD&amp;TimePeriodID=334&amp;overlay=none">Black Carbon dataset</a> pulled from the New York City Environmental Health and Data portal.This data measures Black Carbon level for each CD. The measurments are from teh 2024 year. This is the year we will look at when we bring in pollution levels into our analysis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code brings in the dataset regarding Black Carbon.</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>black_carbon <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"individual_report"</span>, <span class="st">"NYC EH Data Portal - Black carbon (filtered).csv"</span>),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="co"># We now inspect our dataset to get an idea of how it is organized.</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(black_carbon)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 65
+Columns: 12
+$ TimePeriod                     &lt;dbl&gt; 2024, 2024, 2024, 2024, 2024, 2024, 202…
+$ GeoTypePretty                  &lt;chr&gt; "Citywide", "Borough", "Borough", "Boro…
+$ GeoTypeDesc                    &lt;chr&gt; "Citywide", "Borough", "Borough", "Boro…
+$ GeoID                          &lt;dbl&gt; 1, 1, 2, 3, 4, 5, 201, 202, 203, 204, 2…
+$ GeoRank                        &lt;dbl&gt; 0, 1, 1, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, …
+$ BoroID                         &lt;chr&gt; "-", "1", "2", "3", "4", "5", "1", "1",…
+$ Borough                        &lt;chr&gt; "-", "Bronx", "Brooklyn", "Manhattan", …
+$ Geography                      &lt;chr&gt; "New York City", "Bronx", "Brooklyn", "…
+$ Area                           &lt;chr&gt; "New York City", "Bronx", "Brooklyn", "…
+$ `Annual mean absorbance units` &lt;dbl&gt; 0.5, 0.6, 0.5, 0.7, 0.5, 0.5, 0.7, 0.8,…
+$ `Summer mean absorbance units` &lt;dbl&gt; 0.7, 0.7, 0.7, 0.8, 0.6, 0.6, 0.9, 1.0,…
+$ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 0.8,…</code></pre>
+</div>
+</div>
+</section>
+<section id="analysisfindings" class="level2">
+<h2 class="anchored" data-anchor-id="analysisfindings">Analysis/Findings</h2>
 
 
 </section>

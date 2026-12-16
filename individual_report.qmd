@@ -8,7 +8,7 @@ In this SQ we tackled our overarching question (OQ) by looking at waste generati
 In Data Acquisition we will introduce the datasets that will be used as well as their limitations. For Analysis and Findings we will discuss multiple analysis, our results, and the inferences we made. Finally, in Limitation/Recommendation, we conclude our report regarding this specific SQ by addressing limitations to our findings and provide recommendations for future projects. 
 
 ```{r}
-# Install/Loads any required library 
+# Install/Loads any required library. 
 packages <- c("tidycensus", "tidyverse", "sf", "tigris", "here", "gt")
 
 for (package in packages) {
@@ -25,8 +25,6 @@ For population, we will be using data from the American Community Survey (ACS) f
 
 ```{r}
 # Retrieves the population estimates from ACS.
-# This will allows us to later divide NYC estimated population by our desired areas. 
-
 # We first check if our ACS population data exists. If it doesn't, we download the required data and cache the file. 
 acs_file <- here::here(
   "data",
@@ -65,9 +63,11 @@ When it comes to looking at areas, we defined areas as community districts (CDs)
 
 Another dataset (that was not used) was the "2020 Community District Tabulation Areas (CDTAs)". We used the [DCP metadata pdf](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nycdta2020_metadata.pdf?utm_source) that is associated with this dataset to state that our CDTA data are approximations of the CD boundaries. We used this PDF to state this limitation because it describes the CDTA geography used in our "2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table". 
 
+With both the ACS and CDTA data, we will aggregate our estimated population by CDs. 
+
 ```{r}
-# Here we load our CDTA data
-# This will help us identify the areas that we want to aggregate our estimated population by
+# Here we load our CDTA data.
+# This will help us identify the areas that we want to aggregate our estimated population by.
 cdta_crosswalk <- read_csv(
   here::here("data", "individual_report", "2020_Census_Tracts_to_2020_NTAs_and_CDTAs_Equivalency_20261116.csv"),
   show_col_types = FALSE
@@ -80,11 +80,11 @@ cdta_crosswalk <- read_csv(
   ) %>%
   filter(CDTA_type == "CD")
 
-# Inspect our filtered/mutated dataset
+# Inspect our filtered/mutated dataset.
 glimpse(cdta_crosswalk)
 
-# Matches our ACS data with the CDTA data by the census tract identification number
-# Calculate population by community district
+# Matches our ACS data with the CDTA data by the census tract identification number.
+# Calculate population by community district.
 population_by_cd <- nyc_tract_population %>%
   inner_join(cdta_crosswalk, by = "GEOID") %>%
   group_by(CDTA_code, CDTA_name) %>%
@@ -117,11 +117,250 @@ population_by_cd <- nyc_tract_population %>%
     as.integer(community_district)
   )
 
-# Inspect our newly created dataset
+# Inspects our newly created dataset.
 nrow(population_by_cd)
 
 population_by_cd %>%
   count(borough)
 ```
+The next data set that will be loaded in is the [DSNY Monthly Tonnage Data](https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data) provided by the Department of Sanitation. This dataset shows the various waste collected in distrct and borough level. We will use this dataset as a "proxy" for waste generation.
 
+```{r}
+# Bring in DSNY tonnage dataset.
+dsny_tonnage <- read_csv(
+  here::here("data", "individual_report", "DSNY_Monthly_Tonnage_Data_20261111.csv"),
+  show_col_types = FALSE
+)
 
+# Inspects our DSNY dataset.
+glimpse(dsny_tonnage)
+
+# We want to see which months and years are available in this dataset.
+dsny_tonnage %>%
+  distinct(MONTH) %>%
+  arrange(MONTH)
+
+# This allows us to check how that the dataset is organized geographically and if all 59 districts of NYC are represented.
+dsny_tonnage %>%
+  count(BOROUGH, COMMUNITYDISTRICT)
+```
+Looking at our above output we do notice certain columns with "NA" values. These will be handle accordingly when we later perform our analysis.
+
+Finally, we will now bring in our data related to pollution. There are two dataets that we will use. 
+
+The first one is the [Air Quality and Health Impacts](https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data) provided by the Department of Health and Mental Hygiene (DOHMH). This dataset reports concentration of various pollutants found in the air across various neighborhoods. 
+
+```{r}
+# The following code brings in our Air Quality and Health Impacts dataset.
+air_quality <- read_csv(
+  here::here("data", "individual_report", "Air_Quality_and_Health_Impacts_20261111.csv"),
+  show_col_types = FALSE
+)
+
+# We now inspect our dataset to get an idea of how it is organized.
+glimpse(air_quality)
+
+# We also want to inspect what periods are available, so that we can see if we can align the same time periods with our other datasets.
+air_quality %>%
+  count(`Time Period`, sort = TRUE) %>%
+  print(n = Inf)
+```
+
+The second dataset is the [Black Carbon dataset](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&MeasureID=1428&GeoType=CD&TimePeriodID=334&overlay=none) pulled from the New York City Environmental Health and Data portal.This data measures Black Carbon level for each CD. The measurments are from teh 2024 year. This is the year we will look at when we bring in pollution levels into our analysis.
+
+```{r}
+# The following code brings in the dataset regarding Black Carbon.
+black_carbon <- read_csv(
+  here::here("data", "individual_report", "NYC EH Data Portal - Black carbon (filtered).csv"),
+  show_col_types = FALSE
+)
+
+# We now inspect our dataset to get an idea of how it is organized.
+glimpse(black_carbon)
+```
+
+## Analysis/Findings
+
+We performed several analysis when answering this SQ. First, we looked at how CDs were ranked when it comes to waste collection. Next we brought in population to the mixture. We wanted to see if the higher waste collection comes from the more populated districts. Finally, we looked at pollution levels across the various districts. We tried to examine if districts with high waste collection also have high pollution levels.
+
+Regarding waste collection we will look at the 2025 year being that is the most relevant.
+
+```{r}
+# In the following code we inspect calendar year 2025.
+# We want to see if all 12 months are included.
+# We want to see the number of records for each district regarding this year, to ensure we have enough data.
+dsny_2025 <- dsny_tonnage %>%
+  filter(str_sub(MONTH, 1, 4) == "2025")
+
+dsny_2025 %>%
+  distinct(MONTH) %>%
+  arrange(MONTH) %>%
+  print(n = Inf)
+
+dsny_2025 %>%
+  count(BOROUGH, COMMUNITYDISTRICT) %>%
+  print(n = Inf)
+  
+```
+
+From our above output our 2025 looks reasonable to work with. Next we check for any missing values.
+
+Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus any tonnage reported in this category for a specific district may not be from that district. We will also not be including leaves and Christmas trees. According to the DSNY, since October 2024 the reporting method for both categories have changed. Instead of having them in their own separate categories, they are now included in residential waste. 
+
+```{r}
+# Checks how many missing values we have for calendar year 2025.
+dsny_2025 %>%
+  summarise(
+    across(
+      c(
+        REFUSETONSCOLLECTED,
+        PAPERTONSCOLLECTED,
+        MGPTONSCOLLECTED,
+        RESORGANICSTONS,
+        OTHERORGANICSTONS
+      ),
+      ~ sum(is.na(.x))
+    )
+  )
+```
+
+The above output shows that out of the 5 columns we will be using to compute our waste only one of them has missing values.
+we will need to investigate this specific column further to decide if we would include it or not.The following code will check if the missing values are concentrated in specific districts as well as months.
+
+```{r}
+# Checking missing values by community districts.
+dsny_2025 %>%
+  group_by(BOROUGH, COMMUNITYDISTRICT) %>%
+  summarise(
+    total_records = n(),
+    missing_values = sum(is.na(OTHERORGANICSTONS)),
+    missing_percentage = mean(is.na(OTHERORGANICSTONS)) * 100,
+    .groups = "drop"
+  ) %>%
+  arrange(desc(missing_percentage))
+  
+# Checking missing values by month.
+dsny_2025 %>%
+  group_by(MONTH) %>%
+  summarise(
+    total_records = n(),
+    missing_values = sum(is.na(OTHERORGANICSTONS)),
+    .groups = "drop"
+  ) %>%
+  arrange(MONTH)
+  
+# Checks to see the percentage of missing values for the specific column.
+dsny_2025 %>%
+  summarise(
+    total_records = n(),
+    missing_values = sum(is.na(OTHERORGANICSTONS)),
+    missing_percentage = mean(is.na(OTHERORGANICSTONS)) * 100,
+    available_values = sum(!is.na(OTHERORGANICSTONS))
+  )
+```  
+
+From the above outputs we see that about 81 percent of the column has missing data. Many districts have no records of "Other waste". Finally through out the 12 months all of them shows a majority of their record (45 to 50 out of 59) missing; meaning only a few districts has reports of other waste collected. 
+
+Looking back at the DSNY data dictionary, this column was added in the June 2025 update. Being that it is relatively new, can be a possible reason for our insufficient data points. With all the information gathered we believe it will be reasonable to exclude this column from our computation.
+
+Now that we've decided what year we want to observe and the type of waste that will be included, we are going to perform our rankings of districts. First we will look at the 59 districts and see which districts "generates the most waste" based on the waste collected/reported by the DSNY. 
+
+We will look at the rankings from two perspective: "refuse only" and "total collected waste." Refuse only measures regular garbage waste. The total waste collected will include refuse, paper recycling, metal, glass and plastic recycling as well as various other waste in the residential waste category. 
+
+We are looking at this from these two separate perspectives to see if our rankings changes when we include other wastes.
+
+```{r}
+# The following code calculates the annual tonnage by districts.
+dsny_2025_cd <- dsny_2025 %>%
+  group_by(BOROUGH, COMMUNITYDISTRICT) %>%
+  summarise(
+    refuse_tons = sum(REFUSETONSCOLLECTED),
+    paper_tons = sum(PAPERTONSCOLLECTED),
+    mgp_tons = sum(MGPTONSCOLLECTED),
+    residential_organics_tons = sum(RESORGANICSTONS),
+    total_collected_tons = sum(
+      REFUSETONSCOLLECTED +
+      PAPERTONSCOLLECTED +
+      MGPTONSCOLLECTED +
+      RESORGANICSTONS
+    ),
+    .groups = "drop"
+  )
+  
+# We will inspect our newly created table to make sure everything is reasonable.
+glimpse(dsny_2025_cd)
+
+# Now that we have our table in order, we will calculate our rankings from those two perspectives discussed earlier.
+
+# Refuse-only.
+dsny_2025_refuse_ranking <- dsny_2025_cd %>%
+  arrange(desc(refuse_tons)) %>%
+  mutate(refuse_rank = row_number())
+  
+# Total collected waste.
+dsny_2025_total_ranking <- dsny_2025_cd %>%
+  arrange(desc(total_collected_tons)) %>%
+  mutate(total_rank = row_number())
+  
+# Inspect the the top 10 districts with refuse collected.
+dsny_2025_refuse_ranking %>%
+  select(BOROUGH, COMMUNITYDISTRICT, refuse_tons, refuse_rank) %>%
+  slice_head(n = 10)
+
+# Inspect the top 10 districts with total collected waste.
+dsny_2025_total_ranking %>%
+  select(BOROUGH, COMMUNITYDISTRICT, total_collected_tons, total_rank) %>%
+  slice_head(n = 10)
+
+# The following codes creates a bar graph to help visualize our two rankings.
+
+# Refuse-only ranking.
+ggplot(
+  dsny_2025_refuse_ranking %>% slice_head(n = 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), refuse_tons),
+    y = refuse_tons
+  )
+) +
+  geom_col(fill = "steelblue") +
+  geom_text(
+    aes(label = scales::comma(refuse_tons)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Refuse Collection (2025)",
+    x = "Community District",
+    y = "Refuse Collected (Tons)"
+  ) +
+  theme_minimal()
+  
+# Total Collected waste ranking.
+ggplot(
+  dsny_2025_total_ranking %>% slice_head(n = 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), total_collected_tons),
+    y = total_collected_tons
+  )
+) +
+  geom_col(fill = "darkorange") +
+  geom_text(
+    aes(label = scales::comma(total_collected_tons)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Total Waste Collection (2025)",
+    x = "Community District",
+    y = "Total Waste Collected (Tons)"
+  ) +
+  theme_minimal()
+```
