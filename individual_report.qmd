@@ -150,7 +150,7 @@ Our output shows some columns with "NA" values. These will be handle accordingly
 
 Finally, we will bring in our data related to pollution. There are two datasets for this. 
 
-First is the [Air Quality and Health Impacts](https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data) dataest provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various air pollutants found across different neighborhoods. 
+First is the [Air Quality and Health Impacts](https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data) dataset provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various air pollutants found across different neighborhoods. 
 
 ```{r}
 # The following code brings in our Air Quality and Health Impacts dataset.
@@ -376,7 +376,7 @@ We will achieve this by joining our DSNY dataset with the "population by cd" dat
 
 There are two limitations that needs to be noted. First, we are still looking at the 2025 year while our population are estimates based of the years 2020 to 2024. Therefore when we calculate waste collected per residents they will be treated as an approximation.
 
-Second, the DSNY CD definition may differ from the definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.
+Second, the DSNY CD definition may differ from the definition of our population dataset. Being that our population dataset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.
 
 ```{r}
 # We first join our two datasets.
@@ -629,7 +629,7 @@ air_quality %>%
 
 From our output we do have data in the community district level.
 
-Just like the DSNY tonnage dataest, the CD definition may differ from the definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and our air quality dataset have observations in the CD level, the two CDs from both dataset should generally match even if they are not exact. 
+Just like the DSNY tonnage dataset, the CD definition may differ from the definition of our population dataset. Once again, being that our population dataset uses the CDTA data which were designed to approximate the 59 CDs, and our air quality dataset have observations in the CD level, the two CDs from both dataset should generally match even if they are not exact. 
 
 For a fuller picture we will perform a shorter version of our population and waste analysis for the 2024 year.
 
@@ -881,7 +881,7 @@ It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same f
 
 Finally, our correlation between estimated populations and total waste collected is the same as our 2025 correlation when rounded to three decimal places.
 
-we will now move on to pollution. From our air quality datset we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.
+we will now move on to pollution. From our air quality dataset we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.
 
 Also we will be using the Black Carbon dataset to examine Black Carbon levels. According to a [report](https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com) published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).
 
@@ -1207,141 +1207,76 @@ no2_scatter_filtered
 black_carbon_scatter_filtered
 ```
 
-We observe for PM2.5 and NO2, removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relationship between waste generation and pollution.
-
-Interestingly the negative correlation regarding BC became stronger, suggesting that those influential points were actually making the relationship weaker. 
-
-One final metric that is worth looking at is to see how statically significant our correlations are. We will calculate the P-value using the Pearson correlation test. Our significance level will be 0.05. According to the [National Library of Medicine](https://www.ncbi.nlm.nih.gov/books/NBK557421/?utm_source), normally data that has p-values less than 0.05 or 0.01 are considered statically significant.
-
 ```{r}
-# The following code calculates our pearson correlation significance test for our correlations with the filtered districts.
-pm25_test <- cor.test(
-  pm25_filtered$total_collected_tons,
-  pm25_filtered$`Data Value`,
-  method = "pearson"
-)
+# The following code creates a table for us to compare our correlations.
+pollution_correlation_comparison <- tibble(
+  Pollutant = c("PM2.5", "NO2", "Black Carbon"),
 
-no2_test <- cor.test(
-  no2_filtered$total_collected_tons,
-  no2_filtered$`Data Value`,
-  method = "pearson"
-)
-
-black_carbon_test <- cor.test(
-  black_carbon_filtered$total_collected_tons,
-  black_carbon_filtered$`Annual mean absorbance units`,
-  method = "pearson"
-)
-
-pm25_test
-no2_test
-black_carbon_test
-
-
-# The following code calculates our pearson correlation significance test for our correlations with the un-filtered districts.
-
-
-pm25_test_original <- cor.test(
-  air_quality_2024_waste %>% 
-    filter(Name == "Fine particles (PM 2.5)") %>% 
-    pull(total_collected_tons),
-  air_quality_2024_waste %>% 
-    filter(Name == "Fine particles (PM 2.5)") %>% 
-    pull(`Data Value`),
-  method = "pearson"
-)
-
-no2_test_original <- cor.test(
-  air_quality_2024_waste %>% 
-    filter(Name == "Nitrogen dioxide (NO2)") %>% 
-    pull(total_collected_tons),
-  air_quality_2024_waste %>% 
-    filter(Name == "Nitrogen dioxide (NO2)") %>% 
-    pull(`Data Value`),
-  method = "pearson"
-)
-
-black_carbon_test_original <- cor.test(
-  black_carbon_2024_waste$total_collected_tons,
-  black_carbon_2024_waste$`Annual mean absorbance units`,
-  method = "pearson"
-)
-
-pm25_test_original
-no2_test_original
-black_carbon_test_original
-```
-
-```{r}
-# Creates a visualize displaying the Pearson correlation significance test results.
-correlation_significance_table <- tibble(
-  Pollutant = rep(c("PM2.5", "NO2", "Black Carbon"), 2),
-  Sample = rep(c("Unfiltered", "Filtered"), each = 3),
-  Observations = c(
-    pm25_test_original$parameter + 2,
-    no2_test_original$parameter + 2,
-    black_carbon_test_original$parameter + 2,
-    pm25_test$parameter + 2,
-    no2_test$parameter + 2,
-    black_carbon_test$parameter + 2
+  Unfiltered_N = c(
+    nrow(pm25_cooks),
+    nrow(no2_cooks),
+    nrow(black_carbon_cooks)
   ),
-  Correlation = c(
-    unname(pm25_test_original$estimate),
-    unname(no2_test_original$estimate),
-    unname(black_carbon_test_original$estimate),
-    unname(pm25_test$estimate),
-    unname(no2_test$estimate),
-    unname(black_carbon_test$estimate)
+
+  Unfiltered_Correlation = c(
+    cor(pm25_cooks$total_collected_tons, pm25_cooks$`Data Value`),
+    cor(no2_cooks$total_collected_tons, no2_cooks$`Data Value`),
+    cor(
+      black_carbon_cooks$total_collected_tons,
+      black_carbon_cooks$`Annual mean absorbance units`
+    )
   ),
-  P_Value = c(
-    pm25_test_original$p.value,
-    no2_test_original$p.value,
-    black_carbon_test_original$p.value,
-    pm25_test$p.value,
-    no2_test$p.value,
-    black_carbon_test$p.value
+
+  Filtered_N = c(
+    nrow(pm25_filtered),
+    nrow(no2_filtered),
+    nrow(black_carbon_filtered)
+  ),
+
+  Filtered_Correlation = c(
+    cor(pm25_filtered$total_collected_tons, pm25_filtered$`Data Value`),
+    cor(no2_filtered$total_collected_tons, no2_filtered$`Data Value`),
+    cor(
+      black_carbon_filtered$total_collected_tons,
+      black_carbon_filtered$`Annual mean absorbance units`
+    )
   )
 ) %>%
   mutate(
-    Correlation = round(Correlation, 3),
-    P_Value = round(P_Value, 4),
-    Significance = ifelse(
-      P_Value <= 0.05,
-      "Statistically significant",
-      "Not statistically significant"
-    )
+    Unfiltered_Correlation = round(Unfiltered_Correlation, 3),
+    Filtered_Correlation = round(Filtered_Correlation, 3)
   ) %>%
   gt() %>%
   cols_label(
     Pollutant = "Pollutant",
-    Sample = "Dataset",
-    Observations = "Number of Districts",
-    Correlation = "Pearson's r",
-    P_Value = "P-value",
-    Significance = "Significance (α = 0.05)"
+    Unfiltered_N = "Unfiltered Observations",
+    Unfiltered_Correlation = "Unfiltered Correlation",
+    Filtered_N = "Filtered Observations",
+    Filtered_Correlation = "Filtered Correlation"
   ) %>%
   tab_header(
-    title = "Pearson Correlation Significance Tests",
-    subtitle = "Comparison of filtered and unfiltered community districts"
+    title = "Waste Collection and Air Pollution Correlations",
+    subtitle = "Comparison Before and After Removing Influential Observations"
   ) %>%
   tab_options(
     row.striping.include_table_body = TRUE
   )
 
-correlation_significance_table
+pollution_correlation_comparison
 ```
 
-Running the significance tests shows us an interesting contrast. For our original correlation their is a statistical significance regarding for total waste collected vs PM2.5 and NO2, but not for BC. However, the opposite is true when we perform the significance test based off our filtered dataset.
 
-We can conclude that there is a negative weak relationship between total waste collected and pollution  based of the three pollutants we used. Furthermore, the relationship with BC is not statistically significant.
+We observe for PM2.5 and NO2, removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relationship between waste generation and pollution.
 
-After filtering out "influential" data points we saw our results change. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This does not mean we should exclude the district, but it shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.
+Interestingly the negative correlation regarding BC became stronger, suggesting that those influential points were actually making the relationship weaker. 
+
+We can conclude that there is a negative weak relationship between total waste collected and pollution. After filtering out "influential" data points we saw our results change. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.
 
 ## Findings Limitations/Recommendations
 
-As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e. the waste per household may be higher in certain districts).
+As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities(i.e. waste stations). It is quite possible for a truck to travel fewer miles but collect more waste (i.e. the waste per household may be higher in certain districts).
 
-Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level.
+Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution.
 
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
