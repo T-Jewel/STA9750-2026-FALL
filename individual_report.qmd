@@ -716,7 +716,7 @@ ggplot(
   coord_flip() +
   scale_y_continuous(
     labels = scales::comma,
-    expand = expansion(mult = c(0, 0.12))
+    expand = expansion(mult = c(0, 0.25))
   ) +
   labs(
     title = "Top 10 NYC Community Districts by Total Waste Collection (2024)",
@@ -1339,6 +1339,6 @@ After filtering out "the high influential" data points we see our results changi
 
 ## Findings Limitations/Recommendations
 
-As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. Its is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e. the waste per household may be higher in certain districts).
+As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e. the waste per household may be higher in certain districts).
 
 Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level. Also more importantly see how that relationship compares to the relationship that was drawn here. 
