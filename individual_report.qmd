@@ -5,7 +5,7 @@ format: html
 
 In this SQ we tackled our overarching question (OQ) by looking at waste generation and environmental pollution from a location perspective. Our goal is to see how various areas differ regarding waste generation, pollution levels, and if there is any relationship between them. This segment will be divided into 3 sub-segments: **Data Acquisition**, **Analysis/Findings**, and **Finding Limitation/Recommendation**.
 
-In Data Acquisition we will introduce the datasets that will be used and their limitations. For Analysis and Findings we will discuss multiple analysis, our results, and the inferences. Finally in  we conclude by addressing limitations to our findings and provide recommendations for future projects. 
+In "Data Acquisition" we will introduce the datasets that will be used and their limitations. For "Analysis and Findings" we will discuss multiple analysis, our results, and the inferences. Finally, we conclude by addressing limitations to our findings and provide recommendations for future projects. 
 
 ```{r}
 # Install/Loads any required library. 
@@ -20,8 +20,8 @@ for (package in packages) {
 ```
 
 ## Data Acquisition
-In the following set of codes we acquire and load in multiple datasets regarding population, location, waste, and pollution.
-For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One particular limitation regarding this data is that these are estimated population rather than exact. The data is based off the  ACS 5 - year estimates from year 2020 to 2024. 
+In the following set of codes we bring in multiple datasets regarding population, location, waste, and pollution.
+For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the  ACS 5 - year estimates from year 2020 to 2024. 
 
 ```{r}
 # Retrieves the population estimates from ACS.
@@ -59,7 +59,7 @@ glimpse(nyc_tract_population)
 glimpse(nyc_tract_population)
 ```
 
-When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC's 59 CDs. The dataset we used to look at these areas is the [2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table](https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data) provided by the Department of City Planning (DCP). This dataset shows the relationship between the 2020 census tract and 2020 CDTA. 
+When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC's 59 CDs. The dataset used to look at these areas is the [2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table](https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data) provided by the Department of City Planning (DCP). This dataset shows the relationship between the 2020 census tract and 2020 CDTA. 
 
 Another dataset (that was not used) was the "2020 Community District Tabulation Areas (CDTAs)". We used the [DCP metadata pdf](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nycdta2020_metadata.pdf?utm_source) that is associated with this dataset to state that our CDTA data are approximations of the CD boundaries. We used this PDF because it describes the CDTA geography used in our "2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table". 
 
@@ -124,7 +124,7 @@ population_by_cd %>%
   count(borough)
 ```
 
-The next data set is the [DSNY Monthly Tonnage Data](https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data) provided by the Department of Sanitation. This dataset shows the various waste collected in district and borough level. We will use this as a "proxy" for waste generation.
+The next dataset is the [DSNY Monthly Tonnage Data](https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data) provided by the Department of Sanitation. This dataset shows the various waste collected across districts. We will use this as a "proxy" for waste generation.
 
 ```{r}
 # Bring in DSNY tonnage dataset.
@@ -146,11 +146,11 @@ dsny_tonnage %>%
   count(BOROUGH, COMMUNITYDISTRICT)
 ```
 
-Looking at our above output we do notice certain columns with "NA" values. These will be handle accordingly when we later perform our analysis.
+Our output shows some columns with "NA" values. These will be handle accordingly when we perform our analysis.
 
-Finally, we will now bring in our data related to pollution. There are two datasets for this. 
+Finally, we will bring in our data related to pollution. There are two datasets for this. 
 
-First is the [Air Quality and Health Impacts](https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data) dataest provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various pollutants found in the air across various neighborhoods. 
+First is the [Air Quality and Health Impacts](https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data) dataest provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various air pollutants found across different neighborhoods. 
 
 ```{r}
 # The following code brings in our Air Quality and Health Impacts dataset.
@@ -168,7 +168,7 @@ air_quality %>%
   print(n = Inf)
 ```
 
-The second is the [Black Carbon dataset](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&MeasureID=1428&GeoType=CD&TimePeriodID=334&overlay=none) pulled from the New York City Environmental Health and Data portal.This measures Black Carbon level for each CD. The measurements are from the 2024 year. This is the year we will look at when we bring in pollution levels into our analysis.
+The second is the [Black Carbon dataset](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&MeasureID=1428&GeoType=CD&TimePeriodID=334&overlay=none) pulled from the New York City Environmental Health and Data portal.This measures Black Carbon level for each CD for 2024. This is the year we will look at when we analyze pollution levels.
 
 ```{r}
 # The following code brings in the dataset regarding Black Carbon.
@@ -183,7 +183,7 @@ glimpse(black_carbon)
 
 ## Analysis/Findings
 
-We performed several analysis when answering this SQ. First, we looked at how CDs were ranked when it comes to waste collection. Next we brought in population to the mixture. We wanted to see if the higher waste collection comes from the more populated districts. Finally, we looked at how pollution level relates to overall waste generation.
+We performed several analysis when answering this SQ. First, we looked at how CDs were ranked when it comes to waste collection. Next we wanted to see if the higher waste collection comes from the more populated districts, and if there is a relationship. Finally, we looked at how pollution level relates to overall waste generation.
 
 Regarding waste collection, we will look at the 2025 year being that is the most relevant.
 
@@ -205,9 +205,9 @@ dsny_2025 %>%
   
 ```
 
-From our above output 2025 looks reasonable to work with. Next we check for any missing values.
+From our output 2025 looks reasonable to work with. Next we check for any missing values.
 
-Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus any tonnage reported in this category for may not be from its reported district. Also, We will not be including leaves and Christmas trees. According to the DSNY, since October 2024 instead of having them in their own separate categories, they are now included in residential waste. 
+Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus any tonnage reported in this category for may not be from its reported district. Also, We will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste. 
 
 ```{r}
 # Checks how many missing values we have for calendar year 2025.
@@ -226,7 +226,7 @@ dsny_2025 %>%
   )
 ```
 
-The above output shows that "Other Organics" have missing values. We will need to investigate this specific column further to decide if we would include it or not.The following code will check if the missing values are concentrated in specific districts as well as months.
+The above output shows that "Other Organics" have missing values. We will need to investigate this column to decide if we would include it.
 
 ```{r}
 # Checking missing values by community districts.
@@ -260,13 +260,13 @@ dsny_2025 %>%
   )
 ```  
 
-From the above outputs we see about 81 percent of the column has missing data. Many districts have no records of "Other organics". Finally through out the 12 months all of them shows a majority of their record (45 to 50 out of 59) missing; meaning only a few districts has reports of other waste collected. 
+From the outputs we see about 81 percent of the column has missing data. Many districts have no records of "Other organics". Finally through out the 12 months, all of them shows a majority of their record (45 to 50 out of 59) missing; meaning only a few districts has reports of other waste collected. 
 
-Looking back at the DSNY data dictionary, this column was recently added in the June 2025 update. This can be a possible reason for our insufficient data points. With all the information gathered we believe it will be reasonable to exclude this column from our computation.
+Looking back at the DSNY data dictionary, this column was recently added in the June 2025 update. This can be a possible reason for our insufficient data points. Based on our inspection, we believe it will be reasonable to exclude this column.
 
 Now that we've decided what year we want to observe and the type of waste that will be included, we will construct our rankings. First we will look at the 59 districts and see which districts "generates the most waste" based on the waste collected. 
 
-We will look at the rankings from two perspective: "refuse only" and "total collected waste." Refuse only measures regular garbage waste. The total waste collected will include refuse, paper recycling, metal, glass and plastic recycling and various other waste in the residential waste category. 
+We will construct two separate rankings: "refuse only" and "total collected waste." Refuse only measures regular garbage waste. Total waste includes refuse, paper recycling, metal, glass and plastic recycling and various other waste in the residential waste category. 
 
 We decided to look at this from these two perspectives to see if our rankings changes when we include other wastes.
 
@@ -366,17 +366,17 @@ ggplot(
   theme_minimal()
 ```
 
-Looking at our charts we can already see that Queens 07 ranked the highest when it comes to refuse-only and total waste collected. Furthermore Brooklyn 11 moved from 3rd to 2nd place when we add in the other categories. We can infer that the district generates enough  non-refuse waste for it to move up in the rankings. 
+Our charts shows Queens 07 being ranked the highest for refuse-only and total waste collected. Furthermore Brooklyn 11 moved from 3rd to 2nd place when we add in the other categories. We can infer that the district generates enough non-refuse waste for it to move up in the rankings. 
 
-Finally when we include the other categories we see that Manhattan 10 and Brooklyn 08 dropped from the top 10 while Staten Island 03 and 01 entered as 8th and 9th place respectively. This may suggest that  Manhattan 10 and Brooklyn 08 does not generate enough non-refuse waste for it to maintain its ranking. 
+Also, when we include the other categories we see Manhattan 10 and Brooklyn 08 dropped from the top 10 while Staten Island 03 and 01 entered as 8th and 9th place respectively. This may suggest that  Manhattan 10 and Brooklyn 08 does not generate enough non-refuse waste for it to maintain their rankings. 
 
-Now we will look at what happens when we add population to the mixture. We plan to look at several aspects. Does the most populated district also happens to generate the most waste? How does our ranking change when we adjust for population? 
+Now we will look at what happens when we add population to the mixture. We plan to look at several aspects. Does the most populated districts also generates the most waste? How does our ranking change when we adjust for population? 
 
 We will achieve this by joining our DSNY dataset with the "population by cd" dataset that we created in the beginning. 
 
 There are two limitations that needs to be noted. First, we are still looking at the 2025 year while our population are estimates based of the years 2020 to 2024. Therefore when we calculate waste collected per residents they will be treated as an approximation.
 
-Second, the DSNY CD definition may be different from the definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.
+Second, the DSNY CD definition may differ from the definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.
 
 ```{r}
 # We first join our two datasets.
@@ -457,13 +457,13 @@ population_ranking_table <- dsny_2025_population %>%
 population_ranking_table
 ```
 
-From our above table and the rankings we did prior, one interesting observation is that Queens 07 consistently ranked in the top 3 when it comes to only refuse collected, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.
+From the table and our prior rankings, an interesting observation is that Queens 07 was consistently ranked in the top 3 for refuse-only, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.
 
-Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked  5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors contributes to the waste generation for this district. We predict that this district will have a lower ranking when it comes to waste collected per resident.
+Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked  5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors contributes to its waste generation. We predict that this district will have a lower ranking when it comes to waste collected per resident.
 
-We do see that half of the top 10 populated districts, also appeared in our top 10 rankings for refuse only and total waste collection. Such districts are: Manhattan 08, Brooklyn 01, and 12.
+We do see that half of the top 10 populated districts, also appeared in our top 10 rankings for refuse-only and total waste collection. Such districts are: Manhattan 08, Brooklyn 01, and 12.
 
-Finally, Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. It appears in the top 3 when it comes to waste collection for refuse-only and total waste, but not in the top 10 for population ranking.
+Finally, Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. It appears in the top 3 for waste collection but not in the top 10 for population.
 
 Given what we saw regarding Brooklyn 11 and half of our top 10 populated districts having high waste collections, we can infer that population (though an important factor) is not the only factor when it comes to waste generation. Highly populated districts due tend to generate more waste more or less, but other factors are also influential.
 
@@ -597,18 +597,18 @@ population_total_plot
 
 According to our results, as we predicted, Queens 12 dropped in ranking. Thus further supporting that other factors having an influence to the waste it generates than population alone. 
 
-Another observation worth noting is Bronx 02 being ranked the highest for both refuse-only per resident, and total waste per resident. It's interesting to see this given that it does not appear in the top rankings for estimated population. The same applies to Brooklyn 08.
+Another observation worth mentioning is Bronx 02 being ranked the highest for both refuse-only and total waste per resident. It's interesting to see this given that it does not appear in the top rankings for estimated population. The same applies to Brooklyn 08.
 
 Bronx 02 is different in that it has 1.72 tons of refuse and 1.817 tons of total waste collected per estimated resident, while the other districts are relatively lower and closer to each other. This district could be a potential outlier.
 
 Queens 07 is ranked ninth and eighth  for refuse only and total waste collected per resident respectively, despite being ranked first when population estimate was not part of the calculations. Once again suggesting other factors contributing to the waste generation.
 
-Looking at our scatter plots for estimated population versus annual refuse and total waste collected, we do see that there is a positive relationship. The relationship is moderately positive regarding both scenarios with the relationship for total waste being stronger. 
+Looking at our scatter plots for estimated population versus annual refuse and total waste collected, we do see that there is a moderate-positive correlation for both scenarios with the relationship for total waste being stronger. 
 
 We can infer that there is a positive relationship between populations and waste generation. However, population alone does not fully contribute to the overall waste generation. CDs that were more populated tend to be lower in our per resident rankings.
 
 
-Next we will now look at the relation these districts have to environmental pollution. We will mainly look at how waste generation relates to pollution levels.
+Next we will look at how waste generation relates to pollution levels.
 
 This is where we use our Air Quality dataset. When we first inspected the dataset, we notice that 2024 is the most recent year. For a fair and cleaner methodology we will use the 2024 data form our DSNY dataset while keeping the ACS data as it is since its based of the 2020 to 2024 five year estimate. 
 
@@ -629,7 +629,7 @@ air_quality %>%
 
 From our output we do have data in the community district level.
 
-Just like the DSNY tonnage dataest, the CD definition may be different from the definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 community districts, and our air quality dataset have observations in the community district level, the two CDs from both dataset should generally match even if they are not exact. 
+Just like the DSNY tonnage dataest, the CD definition may differ from the definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and our air quality dataset have observations in the CD level, the two CDs from both dataset should generally match even if they are not exact. 
 
 For a fuller picture we will perform a shorter version of our population and waste analysis for the 2024 year.
 
@@ -675,7 +675,7 @@ dsny_2024 %>%
   print(n = Inf)
 ```
 
-Our output confirms what was mentioned in the data dictionary. Being that these type of waste was not fully reported for the majority of the 2024 year we will be excluding this column from our analysis. Thus "REFUSETONSCOLLECTED", "PAPERTONSCOLLECTED", and "MGPTONSCOLLECTED". will be considered as "total waste".
+Our output confirms what was mentioned. Being that these type of waste was not fully reported for the majority of the year we will exclude this column. Thus "REFUSETONSCOLLECTED", "PAPERTONSCOLLECTED", and "MGPTONSCOLLECTED". will be considered as "total waste".
 
 ```{r}
 # Calculates total waste collected by community district.
@@ -726,7 +726,7 @@ ggplot(
   theme_minimal()
 ```
 
-Just a quick initial observations shows that the ranking for the top 5 districts regarding total waste collected is the same as our 2025 analysis. Also all the other districts that are in the top 10 were also present in the 2025 analysis.
+A quick initial observations shows that the ranking for the top 5 districts regarding total waste collected is the same as our 2025 analysis. Also all the other districts that are in the top 10 were also present in the 2025 analysis.
 
 ```{r}
 # Joins the population table with our DSNY 2024 table.
@@ -875,17 +875,17 @@ population_total_plot_2024
 
 ```
 
-Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once gain due to its magnitude it could be a potential outlier. All other districts are relatively close to each other regarding their values. 
+Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once again due to its magnitude it could be a potential outlier. 
 
-It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025 analysis. All other districts shows up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 analysis respectively.
+It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025. All other districts shows up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 respectively.
 
 Finally, our correlation between estimated populations and total waste collected is the same as our 2025 correlation when rounded to three decimal places.
 
 we will now move on to pollution. From our air quality datset we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.
 
-Also we will be using the Black Carbon dataset to at Black Carbon levels. According to a [report](https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com) published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).
+Also we will be using the Black Carbon dataset to examine Black Carbon levels. According to a [report](https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com) published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).
 
-Hence why we are measuring these 3 pollutants. 
+Hence why we chose these 3 pollutants. 
 
 ```{r}
 # We filter the Air quality dataset to 2024.
@@ -1060,7 +1060,7 @@ black_carbon_scatter_2024 <- ggplot(
 black_carbon_scatter_2024
 ```
 
-Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. Its interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released into the air. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.
+Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. Its interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.
 
 One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as in "influential point", as in they heavily influence our correlation. To determine these points we will calculate the Cook's distance for each point.
 
@@ -1207,9 +1207,9 @@ no2_scatter_filtered
 black_carbon_scatter_filtered
 ```
 
-We see from our results that for PM2.5 and NO2 removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relation ship between waste generation and pollution.
+We observe for PM2.5 and NO2, removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relationship between waste generation and pollution.
 
-Interestingly the negative correlation between total waste collected and BC became stronger, suggesting that those influential points were actually making the correlation weaker. 
+Interestingly the negative correlation regarding BC became stronger, suggesting that those influential points were actually making the relationship weaker. 
 
 One final metric that is worth looking at is to see how statically significant our correlations are. We will calculate the P-value using the Pearson correlation test. Our significance level will be 0.05. According to the [National Library of Medicine](https://www.ncbi.nlm.nih.gov/books/NBK557421/?utm_source), normally data that has p-values less than 0.05 or 0.01 are considered statically significant.
 
@@ -1333,12 +1333,18 @@ correlation_significance_table
 
 Running the significance tests shows us an interesting contrast. For our original correlation their is a statistical significance regarding for total waste collected vs PM2.5 and NO2, but not for BC. However, the opposite is true when we perform the significance test based off our filtered dataset.
 
-We can conclude that there is a negative weak relationship between total waste collected and pollution  based of the three pollutants we used. Furthermore is worth noting that for BC, the relationship is not statistically significant.
+We can conclude that there is a negative weak relationship between total waste collected and pollution  based of the three pollutants we used. Furthermore, the relationship with BC is not statistically significant.
 
-After filtering out "the high influential" data points we see our results changing. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This does not mean we should exclude the district, but it shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.
+After filtering out "influential" data points we saw our results change. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This does not mean we should exclude the district, but it shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.
 
 ## Findings Limitations/Recommendations
 
-As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e. the waste per household may be higher in certain districts).
+As mentioned before waste collection and air pollution doesn't have a strong relationship, Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e. the waste per household may be higher in certain districts).
 
-Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level. Also more importantly see how that relationship compares to the relationship that was drawn here. 
+Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level.
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+AI was used to write the code in this section (including text found inside tables and graphs), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.
+
+:::

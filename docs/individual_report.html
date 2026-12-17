@@ -156,7 +156,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>In this SQ we tackled our overarching question (OQ) by looking at waste generation and environmental pollution from a location perspective. Our goal is to see how various areas differ regarding waste generation, pollution levels, and if there is any relationship between them. This segment will be divided into 3 sub-segments: <strong>Data Acquisition</strong>, <strong>Analysis/Findings</strong>, and <strong>Finding Limitation/Recommendation</strong>.</p>
-<p>In Data Acquisition we will introduce the datasets that will be used and their limitations. For Analysis and Findings we will discuss multiple analysis, our results, and the inferences. Finally in we conclude by addressing limitations to our findings and provide recommendations for future projects.</p>
+<p>In “Data Acquisition” we will introduce the datasets that will be used and their limitations. For “Analysis and Findings” we will discuss multiple analysis, our results, and the inferences. Finally, we conclude by addressing limitations to our findings and provide recommendations for future projects.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install/Loads any required library. </span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>packages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tidycensus"</span>, <span class="st">"tidyverse"</span>, <span class="st">"sf"</span>, <span class="st">"tigris"</span>, <span class="st">"here"</span>, <span class="st">"gt"</span>)</span>
@@ -192,7 +192,7 @@ in your R script or .Rprofile.</code></pre>
 </div>
 <section id="data-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="data-acquisition">Data Acquisition</h2>
-<p>In the following set of codes we acquire and load in multiple datasets regarding population, location, waste, and pollution. For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One particular limitation regarding this data is that these are estimated population rather than exact. The data is based off the ACS 5 - year estimates from year 2020 to 2024.</p>
+<p>In the following set of codes we bring in multiple datasets regarding population, location, waste, and pollution. For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the ACS 5 - year estimates from year 2020 to 2024.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Retrieves the population estimates from ACS.</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># We first check if our ACS population data exists. If it doesn't, we download the required data and cache the file. </span></span>
@@ -245,7 +245,7 @@ $ estimate &lt;dbl&gt; 2950, 5061, 6649, 5611, 2260, 2079, 0, 0, 4199, 3609, 456
 $ moe      &lt;dbl&gt; 1354, 683, 974, 602, 308, 359, 14, 14, 805, 807, 632, 9, 609,…</code></pre>
 </div>
 </div>
-<p>When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC’s 59 CDs. The dataset we used to look at these areas is the <a href="https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data">2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table</a> provided by the Department of City Planning (DCP). This dataset shows the relationship between the 2020 census tract and 2020 CDTA.</p>
+<p>When it comes to looking at areas, we defined areas as community districts (CDs), We will be looking at NYC’s 59 CDs. The dataset used to look at these areas is the <a href="https://data.cityofnewyork.us/City-Government/2020-Census-Tracts-to-2020-NTAs-and-CDTAs-Equivale/hm78-6dwm/about_data">2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table</a> provided by the Department of City Planning (DCP). This dataset shows the relationship between the 2020 census tract and 2020 CDTA.</p>
 <p>Another dataset (that was not used) was the “2020 Community District Tabulation Areas (CDTAs)”. We used the <a href="https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nycdta2020_metadata.pdf?utm_source">DCP metadata pdf</a> that is associated with this dataset to state that our CDTA data are approximations of the CD boundaries. We used this PDF because it describes the CDTA geography used in our “2020 Census Tracts to 2020 NTAs and 2020 CDTAs Relationships Table”.</p>
 <p>With both the ACS and CDTA data, we will aggregate our estimated population by CDs.</p>
 <div class="cell">
@@ -325,7 +325,7 @@ $ CDTA_type &lt;chr&gt; "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "CD", "C
 5 Staten Island     3</code></pre>
 </div>
 </div>
-<p>The next data set is the <a href="https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data">DSNY Monthly Tonnage Data</a> provided by the Department of Sanitation. This dataset shows the various waste collected in district and borough level. We will use this as a “proxy” for waste generation.</p>
+<p>The next dataset is the <a href="https://data.cityofnewyork.us/City-Government/DSNY-Monthly-Tonnage-Data/ebb7-mvp5/about_data">DSNY Monthly Tonnage Data</a> provided by the Department of Sanitation. This dataset shows the various waste collected across districts. We will use this as a “proxy” for waste generation.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bring in DSNY tonnage dataset.</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>dsny_tonnage <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
@@ -391,9 +391,9 @@ $ BOROUGH_ID          &lt;dbl&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3
 # ℹ 49 more rows</code></pre>
 </div>
 </div>
-<p>Looking at our above output we do notice certain columns with “NA” values. These will be handle accordingly when we later perform our analysis.</p>
-<p>Finally, we will now bring in our data related to pollution. There are two datasets for this.</p>
-<p>First is the <a href="https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data">Air Quality and Health Impacts</a> dataest provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various pollutants found in the air across various neighborhoods.</p>
+<p>Our output shows some columns with “NA” values. These will be handle accordingly when we perform our analysis.</p>
+<p>Finally, we will bring in our data related to pollution. There are two datasets for this.</p>
+<p>First is the <a href="https://data.cityofnewyork.us/Environment/Air-Quality-and-Health-Impacts/c3uy-2p5r/about_data">Air Quality and Health Impacts</a> dataest provided by the Department of Health and Mental Hygiene (DOHMH). This reports concentration of various air pollutants found across different neighborhoods.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code brings in our Air Quality and Health Impacts dataset.</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>air_quality <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
@@ -451,7 +451,7 @@ $ Message          &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N
 22 2005            417</code></pre>
 </div>
 </div>
-<p>The second is the <a href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&amp;MeasureID=1428&amp;GeoType=CD&amp;TimePeriodID=334&amp;overlay=none">Black Carbon dataset</a> pulled from the New York City Environmental Health and Data portal.This measures Black Carbon level for each CD. The measurements are from the 2024 year. This is the year we will look at when we bring in pollution levels into our analysis.</p>
+<p>The second is the <a href="https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/air-quality/?id=2024&amp;MeasureID=1428&amp;GeoType=CD&amp;TimePeriodID=334&amp;overlay=none">Black Carbon dataset</a> pulled from the New York City Environmental Health and Data portal.This measures Black Carbon level for each CD for 2024. This is the year we will look at when we analyze pollution levels.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code brings in the dataset regarding Black Carbon.</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>black_carbon <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
@@ -481,7 +481,7 @@ $ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 
 </section>
 <section id="analysisfindings" class="level2">
 <h2 class="anchored" data-anchor-id="analysisfindings">Analysis/Findings</h2>
-<p>We performed several analysis when answering this SQ. First, we looked at how CDs were ranked when it comes to waste collection. Next we brought in population to the mixture. We wanted to see if the higher waste collection comes from the more populated districts. Finally, we looked at how pollution level relates to overall waste generation.</p>
+<p>We performed several analysis when answering this SQ. First, we looked at how CDs were ranked when it comes to waste collection. Next we wanted to see if the higher waste collection comes from the more populated districts, and if there is a relationship. Finally, we looked at how pollution level relates to overall waste generation.</p>
 <p>Regarding waste collection, we will look at the 2025 year being that is the most relevant.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># In the following code we inspect calendar year 2025.</span></span>
@@ -579,8 +579,8 @@ $ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 
 59 Staten Island 03                   12</code></pre>
 </div>
 </div>
-<p>From our above output 2025 looks reasonable to work with. Next we check for any missing values.</p>
-<p>Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus any tonnage reported in this category for may not be from its reported district. Also, We will not be including leaves and Christmas trees. According to the DSNY, since October 2024 instead of having them in their own separate categories, they are now included in residential waste.</p>
+<p>From our output 2025 looks reasonable to work with. Next we check for any missing values.</p>
+<p>Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus any tonnage reported in this category for may not be from its reported district. Also, We will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Checks how many missing values we have for calendar year 2025.</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>dsny_2025 <span class="sc">%&gt;%</span></span>
@@ -604,7 +604,7 @@ $ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 
 # ℹ 1 more variable: OTHERORGANICSTONS &lt;int&gt;</code></pre>
 </div>
 </div>
-<p>The above output shows that “Other Organics” have missing values. We will need to investigate this specific column further to decide if we would include it or not.The following code will check if the missing values are concentrated in specific districts as well as months.</p>
+<p>The above output shows that “Other Organics” have missing values. We will need to investigate this column to decide if we would include it.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Checking missing values by community districts.</span></span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>dsny_2025 <span class="sc">%&gt;%</span></span>
@@ -673,10 +673,10 @@ $ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 
 1           708            576               81.4              132</code></pre>
 </div>
 </div>
-<p>From the above outputs we see about 81 percent of the column has missing data. Many districts have no records of “Other organics”. Finally through out the 12 months all of them shows a majority of their record (45 to 50 out of 59) missing; meaning only a few districts has reports of other waste collected.</p>
-<p>Looking back at the DSNY data dictionary, this column was recently added in the June 2025 update. This can be a possible reason for our insufficient data points. With all the information gathered we believe it will be reasonable to exclude this column from our computation.</p>
+<p>From the outputs we see about 81 percent of the column has missing data. Many districts have no records of “Other organics”. Finally through out the 12 months, all of them shows a majority of their record (45 to 50 out of 59) missing; meaning only a few districts has reports of other waste collected.</p>
+<p>Looking back at the DSNY data dictionary, this column was recently added in the June 2025 update. This can be a possible reason for our insufficient data points. Based on our inspection, we believe it will be reasonable to exclude this column.</p>
 <p>Now that we’ve decided what year we want to observe and the type of waste that will be included, we will construct our rankings. First we will look at the 59 districts and see which districts “generates the most waste” based on the waste collected.</p>
-<p>We will look at the rankings from two perspective: “refuse only” and “total collected waste.” Refuse only measures regular garbage waste. The total waste collected will include refuse, paper recycling, metal, glass and plastic recycling and various other waste in the residential waste category.</p>
+<p>We will construct two separate rankings: “refuse only” and “total collected waste.” Refuse only measures regular garbage waste. Total waste includes refuse, paper recycling, metal, glass and plastic recycling and various other waste in the residential waste category.</p>
 <p>We decided to look at this from these two perspectives to see if our rankings changes when we include other wastes.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code calculates the annual tonnage by districts.</span></span>
@@ -824,12 +824,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>Looking at our charts we can already see that Queens 07 ranked the highest when it comes to refuse-only and total waste collected. Furthermore Brooklyn 11 moved from 3rd to 2nd place when we add in the other categories. We can infer that the district generates enough non-refuse waste for it to move up in the rankings.</p>
-<p>Finally when we include the other categories we see that Manhattan 10 and Brooklyn 08 dropped from the top 10 while Staten Island 03 and 01 entered as 8th and 9th place respectively. This may suggest that Manhattan 10 and Brooklyn 08 does not generate enough non-refuse waste for it to maintain its ranking.</p>
-<p>Now we will look at what happens when we add population to the mixture. We plan to look at several aspects. Does the most populated district also happens to generate the most waste? How does our ranking change when we adjust for population?</p>
+<p>Our charts shows Queens 07 being ranked the highest for refuse-only and total waste collected. Furthermore Brooklyn 11 moved from 3rd to 2nd place when we add in the other categories. We can infer that the district generates enough non-refuse waste for it to move up in the rankings.</p>
+<p>Also, when we include the other categories we see Manhattan 10 and Brooklyn 08 dropped from the top 10 while Staten Island 03 and 01 entered as 8th and 9th place respectively. This may suggest that Manhattan 10 and Brooklyn 08 does not generate enough non-refuse waste for it to maintain their rankings.</p>
+<p>Now we will look at what happens when we add population to the mixture. We plan to look at several aspects. Does the most populated districts also generates the most waste? How does our ranking change when we adjust for population?</p>
 <p>We will achieve this by joining our DSNY dataset with the “population by cd” dataset that we created in the beginning.</p>
 <p>There are two limitations that needs to be noted. First, we are still looking at the 2025 year while our population are estimates based of the years 2020 to 2024. Therefore when we calculate waste collected per residents they will be treated as an approximation.</p>
-<p>Second, the DSNY CD definition may be different from the definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.</p>
+<p>Second, the DSNY CD definition may differ from the definition of our population dataset. Being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and the DSNY uses CDs as a way to sort their data, the two CDs from both dataset should generally correspond even if they are not exact.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We first join our two datasets.</span></span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>dsny_2025_population <span class="ot">&lt;-</span> dsny_2025_cd <span class="sc">%&gt;%</span></span>
@@ -981,23 +981,23 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <span id="cb53-48"><a href="#cb53-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-49"><a href="#cb53-49" aria-hidden="true" tabindex="-1"></a>population_ranking_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="gcaqrosbwr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#gcaqrosbwr table {
+<div id="rvoomnnupg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rvoomnnupg table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#gcaqrosbwr thead, #gcaqrosbwr tbody, #gcaqrosbwr tfoot, #gcaqrosbwr tr, #gcaqrosbwr td, #gcaqrosbwr th {
+#rvoomnnupg thead, #rvoomnnupg tbody, #rvoomnnupg tfoot, #rvoomnnupg tr, #rvoomnnupg td, #rvoomnnupg th {
   border-style: none;
 }
 
-#gcaqrosbwr p {
+#rvoomnnupg p {
   margin: 0;
   padding: 0;
 }
 
-#gcaqrosbwr .gt_table {
+#rvoomnnupg .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1023,12 +1023,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-left-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_caption {
+#rvoomnnupg .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#gcaqrosbwr .gt_title {
+#rvoomnnupg .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1040,7 +1040,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-width: 0;
 }
 
-#gcaqrosbwr .gt_subtitle {
+#rvoomnnupg .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1052,7 +1052,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-width: 0;
 }
 
-#gcaqrosbwr .gt_heading {
+#rvoomnnupg .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1064,13 +1064,13 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_bottom_border {
+#rvoomnnupg .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_col_headings {
+#rvoomnnupg .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1085,7 +1085,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_col_heading {
+#rvoomnnupg .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1105,7 +1105,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#gcaqrosbwr .gt_column_spanner_outer {
+#rvoomnnupg .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1117,15 +1117,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 4px;
 }
 
-#gcaqrosbwr .gt_column_spanner_outer:first-child {
+#rvoomnnupg .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#gcaqrosbwr .gt_column_spanner_outer:last-child {
+#rvoomnnupg .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#gcaqrosbwr .gt_column_spanner {
+#rvoomnnupg .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1137,11 +1137,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   width: 100%;
 }
 
-#gcaqrosbwr .gt_spanner_row {
+#rvoomnnupg .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#gcaqrosbwr .gt_group_heading {
+#rvoomnnupg .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1167,7 +1167,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   text-align: left;
 }
 
-#gcaqrosbwr .gt_empty_group_heading {
+#rvoomnnupg .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1182,15 +1182,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: middle;
 }
 
-#gcaqrosbwr .gt_from_md > :first-child {
+#rvoomnnupg .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#gcaqrosbwr .gt_from_md > :last-child {
+#rvoomnnupg .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#gcaqrosbwr .gt_row {
+#rvoomnnupg .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1209,7 +1209,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#gcaqrosbwr .gt_stub {
+#rvoomnnupg .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1222,7 +1222,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#gcaqrosbwr .gt_stub_row_group {
+#rvoomnnupg .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1236,15 +1236,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: top;
 }
 
-#gcaqrosbwr .gt_row_group_first td {
+#rvoomnnupg .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#gcaqrosbwr .gt_row_group_first th {
+#rvoomnnupg .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#gcaqrosbwr .gt_summary_row {
+#rvoomnnupg .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1254,16 +1254,16 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#gcaqrosbwr .gt_first_summary_row {
+#rvoomnnupg .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_first_summary_row.thick {
+#rvoomnnupg .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#gcaqrosbwr .gt_last_summary_row {
+#rvoomnnupg .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1273,7 +1273,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_grand_summary_row {
+#rvoomnnupg .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1283,7 +1283,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#gcaqrosbwr .gt_first_grand_summary_row {
+#rvoomnnupg .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1293,7 +1293,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_last_grand_summary_row_top {
+#rvoomnnupg .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1303,11 +1303,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_striped {
+#rvoomnnupg .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#gcaqrosbwr .gt_table_body {
+#rvoomnnupg .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1316,7 +1316,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_footnotes {
+#rvoomnnupg .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1330,7 +1330,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_footnote {
+#rvoomnnupg .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1339,7 +1339,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#gcaqrosbwr .gt_sourcenotes {
+#rvoomnnupg .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1353,7 +1353,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#gcaqrosbwr .gt_sourcenote {
+#rvoomnnupg .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1361,72 +1361,72 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#gcaqrosbwr .gt_left {
+#rvoomnnupg .gt_left {
   text-align: left;
 }
 
-#gcaqrosbwr .gt_center {
+#rvoomnnupg .gt_center {
   text-align: center;
 }
 
-#gcaqrosbwr .gt_right {
+#rvoomnnupg .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#gcaqrosbwr .gt_font_normal {
+#rvoomnnupg .gt_font_normal {
   font-weight: normal;
 }
 
-#gcaqrosbwr .gt_font_bold {
+#rvoomnnupg .gt_font_bold {
   font-weight: bold;
 }
 
-#gcaqrosbwr .gt_font_italic {
+#rvoomnnupg .gt_font_italic {
   font-style: italic;
 }
 
-#gcaqrosbwr .gt_super {
+#rvoomnnupg .gt_super {
   font-size: 65%;
 }
 
-#gcaqrosbwr .gt_footnote_marks {
+#rvoomnnupg .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#gcaqrosbwr .gt_asterisk {
+#rvoomnnupg .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#gcaqrosbwr .gt_indent_1 {
+#rvoomnnupg .gt_indent_1 {
   text-indent: 5px;
 }
 
-#gcaqrosbwr .gt_indent_2 {
+#rvoomnnupg .gt_indent_2 {
   text-indent: 10px;
 }
 
-#gcaqrosbwr .gt_indent_3 {
+#rvoomnnupg .gt_indent_3 {
   text-indent: 15px;
 }
 
-#gcaqrosbwr .gt_indent_4 {
+#rvoomnnupg .gt_indent_4 {
   text-indent: 20px;
 }
 
-#gcaqrosbwr .gt_indent_5 {
+#rvoomnnupg .gt_indent_5 {
   text-indent: 25px;
 }
 
-#gcaqrosbwr .katex-display {
+#rvoomnnupg .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#gcaqrosbwr div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#rvoomnnupg div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1513,10 +1513,10 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>From our above table and the rankings we did prior, one interesting observation is that Queens 07 consistently ranked in the top 3 when it comes to only refuse collected, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.</p>
-<p>Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked 5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors contributes to the waste generation for this district. We predict that this district will have a lower ranking when it comes to waste collected per resident.</p>
-<p>We do see that half of the top 10 populated districts, also appeared in our top 10 rankings for refuse only and total waste collection. Such districts are: Manhattan 08, Brooklyn 01, and 12.</p>
-<p>Finally, Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. It appears in the top 3 when it comes to waste collection for refuse-only and total waste, but not in the top 10 for population ranking.</p>
+<p>From the table and our prior rankings, an interesting observation is that Queens 07 was consistently ranked in the top 3 for refuse-only, total waste collected, and estimated population. We can infer that population size can be a possible attribute to the amount of waste generated for this district.</p>
+<p>Another observation worth noting is Queens 12 having the largest estimated population, however, it is ranked 5 and 3 regarding refuse-only, and total waste collected respectively. This may suggest that other factors contributes to its waste generation. We predict that this district will have a lower ranking when it comes to waste collected per resident.</p>
+<p>We do see that half of the top 10 populated districts, also appeared in our top 10 rankings for refuse-only and total waste collection. Such districts are: Manhattan 08, Brooklyn 01, and 12.</p>
+<p>Finally, Brooklyn 11 had a disproportionate amount of waste collected by the DSNY relative to its population size. It appears in the top 3 for waste collection but not in the top 10 for population.</p>
 <p>Given what we saw regarding Brooklyn 11 and half of our top 10 populated districts having high waste collections, we can infer that population (though an important factor) is not the only factor when it comes to waste generation. Highly populated districts due tend to generate more waste more or less, but other factors are also influential.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Our next set of codes will calculate waste collection per resident for each district and rank them.</span></span>
@@ -1687,12 +1687,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 <p>According to our results, as we predicted, Queens 12 dropped in ranking. Thus further supporting that other factors having an influence to the waste it generates than population alone.</p>
-<p>Another observation worth noting is Bronx 02 being ranked the highest for both refuse-only per resident, and total waste per resident. It’s interesting to see this given that it does not appear in the top rankings for estimated population. The same applies to Brooklyn 08.</p>
+<p>Another observation worth mentioning is Bronx 02 being ranked the highest for both refuse-only and total waste per resident. It’s interesting to see this given that it does not appear in the top rankings for estimated population. The same applies to Brooklyn 08.</p>
 <p>Bronx 02 is different in that it has 1.72 tons of refuse and 1.817 tons of total waste collected per estimated resident, while the other districts are relatively lower and closer to each other. This district could be a potential outlier.</p>
 <p>Queens 07 is ranked ninth and eighth for refuse only and total waste collected per resident respectively, despite being ranked first when population estimate was not part of the calculations. Once again suggesting other factors contributing to the waste generation.</p>
-<p>Looking at our scatter plots for estimated population versus annual refuse and total waste collected, we do see that there is a positive relationship. The relationship is moderately positive regarding both scenarios with the relationship for total waste being stronger.</p>
+<p>Looking at our scatter plots for estimated population versus annual refuse and total waste collected, we do see that there is a moderate-positive correlation for both scenarios with the relationship for total waste being stronger.</p>
 <p>We can infer that there is a positive relationship between populations and waste generation. However, population alone does not fully contribute to the overall waste generation. CDs that were more populated tend to be lower in our per resident rankings.</p>
-<p>Next we will now look at the relation these districts have to environmental pollution. We will mainly look at how waste generation relates to pollution levels.</p>
+<p>Next we will look at how waste generation relates to pollution levels.</p>
 <p>This is where we use our Air Quality dataset. When we first inspected the dataset, we notice that 2024 is the most recent year. For a fair and cleaner methodology we will use the 2024 data form our DSNY dataset while keeping the ACS data as it is since its based of the 2020 to 2024 five year estimate.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Being that we will use 2024 data, we need to see what geographic levels are available when filtering to this year.</span></span>
@@ -1730,7 +1730,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 <p>From our output we do have data in the community district level.</p>
-<p>Just like the DSNY tonnage dataest, the CD definition may be different from the definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 community districts, and our air quality dataset have observations in the community district level, the two CDs from both dataset should generally match even if they are not exact.</p>
+<p>Just like the DSNY tonnage dataest, the CD definition may differ from the definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 CDs, and our air quality dataset have observations in the CD level, the two CDs from both dataset should generally match even if they are not exact.</p>
 <p>For a fuller picture we will perform a shorter version of our population and waste analysis for the 2024 year.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We filter the DSNY dataset to 2024 and check that all 12 months are available in general and for each of the 59 districts.</span></span>
@@ -1873,7 +1873,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 12 2024 / 12                0</code></pre>
 </div>
 </div>
-<p>Our output confirms what was mentioned in the data dictionary. Being that these type of waste was not fully reported for the majority of the 2024 year we will be excluding this column from our analysis. Thus “REFUSETONSCOLLECTED”, “PAPERTONSCOLLECTED”, and “MGPTONSCOLLECTED”. will be considered as “total waste”.</p>
+<p>Our output confirms what was mentioned. Being that these type of waste was not fully reported for the majority of the year we will exclude this column. Thus “REFUSETONSCOLLECTED”, “PAPERTONSCOLLECTED”, and “MGPTONSCOLLECTED”. will be considered as “total waste”.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculates total waste collected by community district.</span></span>
 <span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>dsny_2024_cd <span class="ot">&lt;-</span> dsny_2024 <span class="sc">%&gt;%</span></span>
@@ -1943,7 +1943,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>Just a quick initial observations shows that the ranking for the top 5 districts regarding total waste collected is the same as our 2025 analysis. Also all the other districts that are in the top 10 were also present in the 2025 analysis.</p>
+<p>A quick initial observations shows that the ranking for the top 5 districts regarding total waste collected is the same as our 2025 analysis. Also all the other districts that are in the top 10 were also present in the 2025 analysis.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Joins the population table with our DSNY 2024 table.</span></span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>dsny_2024_population <span class="ot">&lt;-</span> dsny_2024_cd <span class="sc">%&gt;%</span></span>
@@ -2096,23 +2096,23 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <span id="cb85-47"><a href="#cb85-47" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb85-48"><a href="#cb85-48" aria-hidden="true" tabindex="-1"></a>population_ranking_table_2024</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="rdpituyzkr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#rdpituyzkr table {
+<div id="cvwzfmgnbc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#cvwzfmgnbc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#rdpituyzkr thead, #rdpituyzkr tbody, #rdpituyzkr tfoot, #rdpituyzkr tr, #rdpituyzkr td, #rdpituyzkr th {
+#cvwzfmgnbc thead, #cvwzfmgnbc tbody, #cvwzfmgnbc tfoot, #cvwzfmgnbc tr, #cvwzfmgnbc td, #cvwzfmgnbc th {
   border-style: none;
 }
 
-#rdpituyzkr p {
+#cvwzfmgnbc p {
   margin: 0;
   padding: 0;
 }
 
-#rdpituyzkr .gt_table {
+#cvwzfmgnbc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2138,12 +2138,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-left-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_caption {
+#cvwzfmgnbc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#rdpituyzkr .gt_title {
+#cvwzfmgnbc .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2155,7 +2155,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-width: 0;
 }
 
-#rdpituyzkr .gt_subtitle {
+#cvwzfmgnbc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2167,7 +2167,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-width: 0;
 }
 
-#rdpituyzkr .gt_heading {
+#cvwzfmgnbc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2179,13 +2179,13 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_bottom_border {
+#cvwzfmgnbc .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_col_headings {
+#cvwzfmgnbc .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2200,7 +2200,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_col_heading {
+#cvwzfmgnbc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2220,7 +2220,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#rdpituyzkr .gt_column_spanner_outer {
+#cvwzfmgnbc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2232,15 +2232,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 4px;
 }
 
-#rdpituyzkr .gt_column_spanner_outer:first-child {
+#cvwzfmgnbc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#rdpituyzkr .gt_column_spanner_outer:last-child {
+#cvwzfmgnbc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#rdpituyzkr .gt_column_spanner {
+#cvwzfmgnbc .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2252,11 +2252,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   width: 100%;
 }
 
-#rdpituyzkr .gt_spanner_row {
+#cvwzfmgnbc .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#rdpituyzkr .gt_group_heading {
+#cvwzfmgnbc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2282,7 +2282,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   text-align: left;
 }
 
-#rdpituyzkr .gt_empty_group_heading {
+#cvwzfmgnbc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2297,15 +2297,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: middle;
 }
 
-#rdpituyzkr .gt_from_md > :first-child {
+#cvwzfmgnbc .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#rdpituyzkr .gt_from_md > :last-child {
+#cvwzfmgnbc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#rdpituyzkr .gt_row {
+#cvwzfmgnbc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2324,7 +2324,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#rdpituyzkr .gt_stub {
+#cvwzfmgnbc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2337,7 +2337,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#rdpituyzkr .gt_stub_row_group {
+#cvwzfmgnbc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2351,15 +2351,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: top;
 }
 
-#rdpituyzkr .gt_row_group_first td {
+#cvwzfmgnbc .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#rdpituyzkr .gt_row_group_first th {
+#cvwzfmgnbc .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#rdpituyzkr .gt_summary_row {
+#cvwzfmgnbc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2369,16 +2369,16 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#rdpituyzkr .gt_first_summary_row {
+#cvwzfmgnbc .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_first_summary_row.thick {
+#cvwzfmgnbc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#rdpituyzkr .gt_last_summary_row {
+#cvwzfmgnbc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2388,7 +2388,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_grand_summary_row {
+#cvwzfmgnbc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2398,7 +2398,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#rdpituyzkr .gt_first_grand_summary_row {
+#cvwzfmgnbc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2408,7 +2408,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_last_grand_summary_row_top {
+#cvwzfmgnbc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2418,11 +2418,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_striped {
+#cvwzfmgnbc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#rdpituyzkr .gt_table_body {
+#cvwzfmgnbc .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2431,7 +2431,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_footnotes {
+#cvwzfmgnbc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2445,7 +2445,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_footnote {
+#cvwzfmgnbc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2454,7 +2454,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#rdpituyzkr .gt_sourcenotes {
+#cvwzfmgnbc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2468,7 +2468,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#rdpituyzkr .gt_sourcenote {
+#cvwzfmgnbc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2476,72 +2476,72 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#rdpituyzkr .gt_left {
+#cvwzfmgnbc .gt_left {
   text-align: left;
 }
 
-#rdpituyzkr .gt_center {
+#cvwzfmgnbc .gt_center {
   text-align: center;
 }
 
-#rdpituyzkr .gt_right {
+#cvwzfmgnbc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#rdpituyzkr .gt_font_normal {
+#cvwzfmgnbc .gt_font_normal {
   font-weight: normal;
 }
 
-#rdpituyzkr .gt_font_bold {
+#cvwzfmgnbc .gt_font_bold {
   font-weight: bold;
 }
 
-#rdpituyzkr .gt_font_italic {
+#cvwzfmgnbc .gt_font_italic {
   font-style: italic;
 }
 
-#rdpituyzkr .gt_super {
+#cvwzfmgnbc .gt_super {
   font-size: 65%;
 }
 
-#rdpituyzkr .gt_footnote_marks {
+#cvwzfmgnbc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#rdpituyzkr .gt_asterisk {
+#cvwzfmgnbc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#rdpituyzkr .gt_indent_1 {
+#cvwzfmgnbc .gt_indent_1 {
   text-indent: 5px;
 }
 
-#rdpituyzkr .gt_indent_2 {
+#cvwzfmgnbc .gt_indent_2 {
   text-indent: 10px;
 }
 
-#rdpituyzkr .gt_indent_3 {
+#cvwzfmgnbc .gt_indent_3 {
   text-indent: 15px;
 }
 
-#rdpituyzkr .gt_indent_4 {
+#cvwzfmgnbc .gt_indent_4 {
   text-indent: 20px;
 }
 
-#rdpituyzkr .gt_indent_5 {
+#cvwzfmgnbc .gt_indent_5 {
   text-indent: 25px;
 }
 
-#rdpituyzkr .katex-display {
+#cvwzfmgnbc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#rdpituyzkr div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#cvwzfmgnbc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2711,12 +2711,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once gain due to its magnitude it could be a potential outlier. All other districts are relatively close to each other regarding their values.</p>
-<p>It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025 analysis. All other districts shows up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 analysis respectively.</p>
+<p>Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once again due to its magnitude it could be a potential outlier.</p>
+<p>It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025. All other districts shows up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 respectively.</p>
 <p>Finally, our correlation between estimated populations and total waste collected is the same as our 2025 correlation when rounded to three decimal places.</p>
 <p>we will now move on to pollution. From our air quality datset we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the <a href="https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source">Central Business Tolling Plan for Air Quality Evaluation</a> by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.</p>
-<p>Also we will be using the Black Carbon dataset to at Black Carbon levels. According to a <a href="https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com">report</a> published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).</p>
-<p>Hence why we are measuring these 3 pollutants.</p>
+<p>Also we will be using the Black Carbon dataset to examine Black Carbon levels. According to a <a href="https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com">report</a> published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).</p>
+<p>Hence why we chose these 3 pollutants.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We filter the Air quality dataset to 2024.</span></span>
 <span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>air_quality_2024 <span class="ot">&lt;-</span> air_quality <span class="sc">%&gt;%</span></span>
@@ -3131,7 +3131,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. Its interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released into the air. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.</p>
+<p>Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. Its interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.</p>
 <p>One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as in “influential point”, as in they heavily influence our correlation. To determine these points we will calculate the Cook’s distance for each point.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code adds a cook's distance column regarding our three pollutants. </span></span>
@@ -3499,8 +3499,8 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>We see from our results that for PM2.5 and NO2 removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relation ship between waste generation and pollution.</p>
-<p>Interestingly the negative correlation between total waste collected and BC became stronger, suggesting that those influential points were actually making the correlation weaker.</p>
+<p>We observe for PM2.5 and NO2, removing those influential points made the correlation weaker. In other words it moved closer to 0 where we would have inferred that there is no relationship between waste generation and pollution.</p>
+<p>Interestingly the negative correlation regarding BC became stronger, suggesting that those influential points were actually making the relationship weaker.</p>
 <p>One final metric that is worth looking at is to see how statically significant our correlations are. We will calculate the P-value using the Pearson correlation test. Our significance level will be 0.05. According to the <a href="https://www.ncbi.nlm.nih.gov/books/NBK557421/?utm_source">National Library of Medicine</a>, normally data that has p-values less than 0.05 or 0.01 are considered statically significant.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb127"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb127-1"><a href="#cb127-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code calculates our pearson correlation significance test for our correlations with the filtered districts.</span></span>
@@ -3694,23 +3694,23 @@ sample estimates:
 <span id="cb139-55"><a href="#cb139-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb139-56"><a href="#cb139-56" aria-hidden="true" tabindex="-1"></a>correlation_significance_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="xequntdtfr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#xequntdtfr table {
+<div id="zgbmnnxybb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#zgbmnnxybb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#xequntdtfr thead, #xequntdtfr tbody, #xequntdtfr tfoot, #xequntdtfr tr, #xequntdtfr td, #xequntdtfr th {
+#zgbmnnxybb thead, #zgbmnnxybb tbody, #zgbmnnxybb tfoot, #zgbmnnxybb tr, #zgbmnnxybb td, #zgbmnnxybb th {
   border-style: none;
 }
 
-#xequntdtfr p {
+#zgbmnnxybb p {
   margin: 0;
   padding: 0;
 }
 
-#xequntdtfr .gt_table {
+#zgbmnnxybb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3736,12 +3736,12 @@ sample estimates:
   border-left-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_caption {
+#zgbmnnxybb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#xequntdtfr .gt_title {
+#zgbmnnxybb .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3753,7 +3753,7 @@ sample estimates:
   border-bottom-width: 0;
 }
 
-#xequntdtfr .gt_subtitle {
+#zgbmnnxybb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3765,7 +3765,7 @@ sample estimates:
   border-top-width: 0;
 }
 
-#xequntdtfr .gt_heading {
+#zgbmnnxybb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3777,13 +3777,13 @@ sample estimates:
   border-right-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_bottom_border {
+#zgbmnnxybb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_col_headings {
+#zgbmnnxybb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3798,7 +3798,7 @@ sample estimates:
   border-right-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_col_heading {
+#zgbmnnxybb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3818,7 +3818,7 @@ sample estimates:
   overflow-x: hidden;
 }
 
-#xequntdtfr .gt_column_spanner_outer {
+#zgbmnnxybb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3830,15 +3830,15 @@ sample estimates:
   padding-right: 4px;
 }
 
-#xequntdtfr .gt_column_spanner_outer:first-child {
+#zgbmnnxybb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#xequntdtfr .gt_column_spanner_outer:last-child {
+#zgbmnnxybb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#xequntdtfr .gt_column_spanner {
+#zgbmnnxybb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3850,11 +3850,11 @@ sample estimates:
   width: 100%;
 }
 
-#xequntdtfr .gt_spanner_row {
+#zgbmnnxybb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#xequntdtfr .gt_group_heading {
+#zgbmnnxybb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3880,7 +3880,7 @@ sample estimates:
   text-align: left;
 }
 
-#xequntdtfr .gt_empty_group_heading {
+#zgbmnnxybb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3895,15 +3895,15 @@ sample estimates:
   vertical-align: middle;
 }
 
-#xequntdtfr .gt_from_md > :first-child {
+#zgbmnnxybb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#xequntdtfr .gt_from_md > :last-child {
+#zgbmnnxybb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#xequntdtfr .gt_row {
+#zgbmnnxybb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3922,7 +3922,7 @@ sample estimates:
   overflow-x: hidden;
 }
 
-#xequntdtfr .gt_stub {
+#zgbmnnxybb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3935,7 +3935,7 @@ sample estimates:
   padding-right: 5px;
 }
 
-#xequntdtfr .gt_stub_row_group {
+#zgbmnnxybb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3949,15 +3949,15 @@ sample estimates:
   vertical-align: top;
 }
 
-#xequntdtfr .gt_row_group_first td {
+#zgbmnnxybb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#xequntdtfr .gt_row_group_first th {
+#zgbmnnxybb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#xequntdtfr .gt_summary_row {
+#zgbmnnxybb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3967,16 +3967,16 @@ sample estimates:
   padding-right: 5px;
 }
 
-#xequntdtfr .gt_first_summary_row {
+#zgbmnnxybb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_first_summary_row.thick {
+#zgbmnnxybb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#xequntdtfr .gt_last_summary_row {
+#zgbmnnxybb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3986,7 +3986,7 @@ sample estimates:
   border-bottom-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_grand_summary_row {
+#zgbmnnxybb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3996,7 +3996,7 @@ sample estimates:
   padding-right: 5px;
 }
 
-#xequntdtfr .gt_first_grand_summary_row {
+#zgbmnnxybb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4006,7 +4006,7 @@ sample estimates:
   border-top-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_last_grand_summary_row_top {
+#zgbmnnxybb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -4016,11 +4016,11 @@ sample estimates:
   border-bottom-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_striped {
+#zgbmnnxybb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#xequntdtfr .gt_table_body {
+#zgbmnnxybb .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -4029,7 +4029,7 @@ sample estimates:
   border-bottom-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_footnotes {
+#zgbmnnxybb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4043,7 +4043,7 @@ sample estimates:
   border-right-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_footnote {
+#zgbmnnxybb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -4052,7 +4052,7 @@ sample estimates:
   padding-right: 5px;
 }
 
-#xequntdtfr .gt_sourcenotes {
+#zgbmnnxybb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -4066,7 +4066,7 @@ sample estimates:
   border-right-color: #D3D3D3;
 }
 
-#xequntdtfr .gt_sourcenote {
+#zgbmnnxybb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -4074,72 +4074,72 @@ sample estimates:
   padding-right: 5px;
 }
 
-#xequntdtfr .gt_left {
+#zgbmnnxybb .gt_left {
   text-align: left;
 }
 
-#xequntdtfr .gt_center {
+#zgbmnnxybb .gt_center {
   text-align: center;
 }
 
-#xequntdtfr .gt_right {
+#zgbmnnxybb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#xequntdtfr .gt_font_normal {
+#zgbmnnxybb .gt_font_normal {
   font-weight: normal;
 }
 
-#xequntdtfr .gt_font_bold {
+#zgbmnnxybb .gt_font_bold {
   font-weight: bold;
 }
 
-#xequntdtfr .gt_font_italic {
+#zgbmnnxybb .gt_font_italic {
   font-style: italic;
 }
 
-#xequntdtfr .gt_super {
+#zgbmnnxybb .gt_super {
   font-size: 65%;
 }
 
-#xequntdtfr .gt_footnote_marks {
+#zgbmnnxybb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#xequntdtfr .gt_asterisk {
+#zgbmnnxybb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#xequntdtfr .gt_indent_1 {
+#zgbmnnxybb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#xequntdtfr .gt_indent_2 {
+#zgbmnnxybb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#xequntdtfr .gt_indent_3 {
+#zgbmnnxybb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#xequntdtfr .gt_indent_4 {
+#zgbmnnxybb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#xequntdtfr .gt_indent_5 {
+#zgbmnnxybb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#xequntdtfr .katex-display {
+#zgbmnnxybb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#xequntdtfr div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#zgbmnnxybb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4217,13 +4217,29 @@ sample estimates:
 </div>
 </div>
 <p>Running the significance tests shows us an interesting contrast. For our original correlation their is a statistical significance regarding for total waste collected vs PM2.5 and NO2, but not for BC. However, the opposite is true when we perform the significance test based off our filtered dataset.</p>
-<p>We can conclude that there is a negative weak relationship between total waste collected and pollution based of the three pollutants we used. Furthermore is worth noting that for BC, the relationship is not statistically significant.</p>
-<p>After filtering out “the high influential” data points we see our results changing. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This does not mean we should exclude the district, but it shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.</p>
+<p>We can conclude that there is a negative weak relationship between total waste collected and pollution based of the three pollutants we used. Furthermore, the relationship with BC is not statistically significant.</p>
+<p>After filtering out “influential” data points we saw our results change. This suggest that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example Manhattan 05 had a high cook distance for both PM2.5 and NO2. This does not mean we should exclude the district, but it shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.</p>
 </section>
 <section id="findings-limitationsrecommendations" class="level2">
 <h2 class="anchored" data-anchor-id="findings-limitationsrecommendations">Findings Limitations/Recommendations</h2>
-<p>As mentioned before waste collection and air pollution doesn’t have a strong relationship, Other factors can have a higher influence when it comes to pollution such as traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e.&nbsp;the waste per household may be higher in certain districts).</p>
-<p>Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level. Also more importantly see how that relationship compares to the relationship that was drawn here.</p>
+<p>As mentioned before waste collection and air pollution doesn’t have a strong relationship, Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities. It is quite possible for a truck to travel fewer miles compared to other trucks but collect more waste (i.e.&nbsp;the waste per household may be higher in certain districts).</p>
+<p>Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution level.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="AI Usage Statement">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>AI Usage Statement
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>AI was used to write the code in this section (including text found inside tables and graphs), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.</p>
+</div>
+</div>
+</div>
 
 
 </section>
