@@ -611,4 +611,609 @@ Now that we have looked at the rankings of district regarding waste collection, 
 
 Some aspects we will look at: does districts with higher waste collection have higher pollution levels? Are districts with high pollution level, heavily populated districts? Is their a relationship between heavily populated districts that has high waste collection with pollution levels?
 
-This is where we will bring in our Air Quality dataset. When we first the datset
+This is where we will bring in our Air Quality dataset. When we first inspected the dataset, we notice that 2024 is the most recent year. For a fair and cleaner methodology we will use the 2024 data form our DSNY data set while keeping the ACS data as it is since its based of the 2020 to 2024 five year estimate. 
+
+```{r}
+# Being that we will use 2024 data, we need to see what geographic levels are available when filtering to this year.
+air_quality %>%
+  filter(`Time Period` == "2024") %>%
+  count(`Geo Type Name`, sort = TRUE) %>%
+  print(n = Inf)
+  
+# We also want to see which pollutants and measurements are available. 
+air_quality %>%
+  filter(`Time Period` == "2024") %>%
+  distinct(Name, Measure, `Measure Info`) %>%
+  arrange(Name, Measure) %>%
+  print(n = Inf)
+```
+
+From our above output we do have data in the community district level.
+
+Just like the DSNY tonnage dataest, a limitation to note is that the CD definition may be different from the CD definition of our population dataset. Once again, being that our population dataeset uses the CDTA data which were designed to approximate the 59 community districts, and our air quality dataset have observations in the community district level, the two CDs from both dataset should generally match even if they are not exact. 
+
+For a fuller picture we will perform a shorter version of our population and waste analysis for the 2024 year.
+
+First lets look at how districts were ranked in terms of total waste collected and total waste per resident.
+
+```{r}
+# We filter the DSNY dataset to 2024 and check that all 12 months are available in general and for each of the 59 districts.
+dsny_2024 <- dsny_tonnage %>%
+  filter(str_sub(MONTH, 1, 4) == "2024")
+
+dsny_2024 %>%
+  distinct(MONTH) %>%
+  arrange(MONTH)
+
+dsny_2024 %>%
+  count(BOROUGH, COMMUNITYDISTRICT) %>%
+  print(n = Inf)
+  
+# Now we will check if the any of the waste columns has missing values.
+dsny_2024 %>%
+  summarise(
+    across(
+      c(
+        REFUSETONSCOLLECTED,
+        PAPERTONSCOLLECTED,
+        MGPTONSCOLLECTED,
+        RESORGANICSTONS
+      ),
+      ~ sum(is.na(.x))
+    )
+  )
+```
+
+Looking at our above output, the the RESORGANICCSTONS has 216 missing values. According to our data dictionary in October 2020 curbside organics collection expanded citywide. These are composite waste usually placed in separate waste bins that the DSNY would collect from residential properties. The following code will verify whether the missing values are from before or after the expansion.
+
+```{r}
+# Are the missing values from before or after the expansion?
+dsny_2024 %>%
+  group_by(MONTH) %>%
+  summarise(
+    missing_organics = sum(is.na(RESORGANICSTONS)),
+    .groups = "drop"
+  ) %>%
+  arrange(MONTH) %>%
+  print(n = Inf)
+```
+
+Our above output confirms what was mentioned in the data dictionary. Being that these type of waste was not fully reported for the majority of the 2024 year we will be excluding this column from our analysis. Thus we will only look at three waste columns,  "REFUSETONSCOLLECTED", "PAPERTONSCOLLECTED", and "MGPTONSCOLLECTED". We will combine these columns as our "total waste" collected.
+
+```{r}
+# Calculates total waste collected by community district.
+dsny_2024_cd <- dsny_2024 %>%
+  group_by(BOROUGH, COMMUNITYDISTRICT) %>%
+  summarise(
+    total_collected_tons = sum(
+      REFUSETONSCOLLECTED +
+      PAPERTONSCOLLECTED +
+      MGPTONSCOLLECTED
+    ),
+    .groups = "drop"
+  )
+  
+# Ranks the districts.
+dsny_2024_total_ranking <- dsny_2024_cd %>%
+  arrange(desc(total_collected_tons)) %>%
+  mutate(total_rank = row_number())
+  
+# Displays the top 10 districts.
+dsny_2024_total_ranking %>%
+  select(BOROUGH, COMMUNITYDISTRICT, total_collected_tons, total_rank) %>%
+  slice_head(n = 10)
+  
+# Creates the bar graph to help us visualize.
+ggplot(
+  dsny_2024_total_ranking %>% slice_head(n = 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), total_collected_tons),
+    y = total_collected_tons
+  )
+) +
+  geom_col(fill = "darkorange") +
+  geom_text(
+    aes(label = scales::comma(total_collected_tons)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Total Waste Collection (2024)",
+    x = "Community District",
+    y = "Total Waste Collected (Tons)"
+  ) +
+  theme_minimal()
+```
+
+Just a quick initial observations shows that the ranking for the top 5 districts regarding total waste collected is the same as our 2025 analysis. Also all the other districts that are in the top 10 were also present in the 2025 analysis.
+Now lets add back in  estimated population to our analysis.
+
+```{r}
+# Joins the population table with our DSNY 2024 table.
+dsny_2024_population <- dsny_2024_cd %>%
+  left_join(
+    population_by_cd,
+    by = c(
+      "BOROUGH" = "borough",
+      "COMMUNITYDISTRICT" = "community_district"
+    )
+  )
+
+# Here we inspect our joined dataset for any missing values and that all 59 districts are still present. 
+dsny_2024_population %>%
+  summarise(
+    total_districts = n(),
+    missing_population = sum(is.na(population)),
+    missing_cdta_names = sum(is.na(CDTA_name))
+  )
+
+# Check for any duplicate districts.
+dsny_2024_population %>%
+  count(BOROUGH, COMMUNITYDISTRICT) %>%
+  filter(n > 1)
+  
+# Inspect our population values and district names.
+dsny_2024_population %>%
+  select(BOROUGH, COMMUNITYDISTRICT, population, CDTA_name) %>%
+  arrange(BOROUGH, COMMUNITYDISTRICT) %>%
+  print(n = Inf)
+```  
+
+Everything looks good, now we will perform our analyasis involving estimated population.
+
+```{r}
+# Calculate total waste per resident.
+dsny_2024_population <- dsny_2024_population %>%
+  mutate(
+    total_tons_per_resident = total_collected_tons / population
+  )
+
+# Creates two rankings of districts.
+# Ranks districts by population. 
+# Ranks district by total waste collected per resident.
+dsny_2024_population <- dsny_2024_population %>%
+  mutate(
+    population_rank = min_rank(desc(population)),
+    total_per_resident_rank = min_rank(desc(total_tons_per_resident))
+  )
+
+# Creates our visuals of the ranking.
+# Population ranking will be a table.
+# Note: this is the same table as our 2025 Analysis. Its just being re inserted to prevent scrolling all the way up.
+population_ranking_table_2024 <- dsny_2024_population %>%
+  arrange(population_rank) %>%
+  slice_head(n = 10) %>%
+  select(
+    BOROUGH,
+    COMMUNITYDISTRICT,
+    population,
+    population_rank
+  ) %>%
+  gt() %>%
+  cols_label(
+    BOROUGH = "Borough",
+    COMMUNITYDISTRICT = "Community District",
+    population = "Estimated Population",
+    population_rank = "Population Rank"
+  ) %>%
+  fmt_number(
+    columns = population,
+    decimals = 0,
+    use_seps = TRUE
+  ) %>%
+  tab_header(
+    title = "Top 10 NYC Community Districts by Population",
+    subtitle = "2024 ACS 5-Year Estimates"
+  ) %>%
+  tab_options(
+    row.striping.include_table_body = TRUE
+  )
+
+population_ranking_table_2024
+
+# The following code will show total waste collected per resident as a graph.
+total_per_resident_plot_2024 <- ggplot(
+  dsny_2024_population %>% filter(total_per_resident_rank <= 10),
+  aes(
+    x = reorder(paste(BOROUGH, COMMUNITYDISTRICT), total_tons_per_resident),
+    y = total_tons_per_resident
+  )
+) +
+  geom_col(fill = "darkorange") +
+  geom_text(
+    aes(label = round(total_tons_per_resident, 3)),
+    hjust = -0.2
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    labels = scales::number_format(accuracy = 0.001),
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Top 10 NYC Community Districts by Total Waste Collection per Resident (2024)",
+    x = "Community District",
+    y = "Total Waste Collected per Resident (Tons)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      size = 10,
+      lineheight = 1.1,
+      margin = margin(t = 10, b = 15)
+    ),
+    plot.margin = margin(t = 15, r = 15, b = 10, l = 10)
+  )
+
+total_per_resident_plot_2024
+
+
+# The following visual is scatter plot to see if there is relationship between population and total waste collected.
+population_total_plot_2024 <- ggplot(
+  dsny_2024_population,
+  aes(
+    x = population,
+    y = total_collected_tons
+  )
+) +
+  geom_point() +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "darkorange"
+  ) +
+  labs(
+    title = "Population vs. Total Waste Collection by Community District (2024)",
+    x = "Estimated Population",
+    y = "Total Waste Collected (Tons)"
+  ) +
+  theme_minimal()
+
+dsny_2024_population %>%
+  summarise(
+    total_correlation = cor(population, total_collected_tons)
+  )
+
+population_total_plot_2024
+
+```
+
+Some quick observations show just like how Queens 12 and 07 are ranked high in the total waste collected and estimated population. Some other districts such as Brooklyn 01 and Manhattan 08 also appeared on the top 10 for both rankings. 
+
+Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once gain due to its magnitude it could be a potential outlier. All other districts are relatively close to each other regarding their values. It also worth nothing that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025 analysis. All other districts shows up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 analysis respectively.
+
+Finally, our correlation between estimated populations and total waste collected is **`r round(dsny_2024_population %>% summarise(total_correlation = cor(population, total_collected_tons)) %>% pull(total_correlation), 3)`** which is the same as (rounding to 3 decimal places) as our 2025 results. Nevertheless it is a moderate to a slightly strong correlation.
+
+Now that we analyzed the 2024 year regarding total waste collected, population and their relationship. Lets look at pollution. From our air quality datset we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.
+
+We will also be using the Black Carbon dataset that was bought in the begining to look at Black Carbon levels. According to a [report](https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com) published by ALIGN a non-profit, on page 8 they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).
+
+Hence why we are measuring these 3 pollutants. We will first look at our Air Quality dataset then move on to the Black Carbon dataset.
+
+```{r}
+# We filter the Air quality dataset to 2024.
+air_quality_2024 <- air_quality %>%
+  filter(
+    `Time Period` == "2024",
+    `Geo Type Name` == "CD",
+    `Name` %in% c(
+      "Fine particles (PM 2.5)",
+      "Nitrogen dioxide (NO2)"
+    ),
+    `Measure` == "Annual mean"
+  )
+
+# we now check we have 59 observations for each pollutant.
+air_quality_2024 %>%
+  count(Name)
+
+# Before joining we want to see how the Geo Join ID column is formatted
+air_quality_2024 %>%
+  distinct(`Geo Join ID`, `Geo Place Name`) %>%
+  arrange(`Geo Join ID`) %>%
+  print(n = Inf)
+
+# We will now add a Geo Join ID column to our waste/population dataset.
+dsny_2024_population <- dsny_2024_population %>%
+  mutate(
+    `Geo Join ID` = case_when(
+      BOROUGH == "Manhattan" ~ 100,
+      BOROUGH == "Bronx" ~ 200,
+      BOROUGH == "Brooklyn" ~ 300,
+      BOROUGH == "Queens" ~ 400,
+      BOROUGH == "Staten Island" ~ 500
+    ) + as.numeric(COMMUNITYDISTRICT)
+  )
+
+# Finally we join our two datasets.
+air_quality_2024_waste <- air_quality_2024 %>%
+  left_join(
+    dsny_2024_population,
+    by = "Geo Join ID"
+  )
+
+# Check if our join worked properly and did not drop anything.
+air_quality_2024_waste %>%
+  summarise(
+    total_rows = n(),
+    missing_waste = sum(is.na(total_collected_tons)),
+    missing_population = sum(is.na(population))
+  )
+  
+# The following code will allows us to examine the correlation between total waste collected and Pm2.5 and NO2.
+air_quality_2024_waste %>%
+  group_by(Name) %>%
+  summarise(
+    waste_pollution_correlation = cor(
+      total_collected_tons,
+      `Data Value`,
+      use = "complete.obs"
+    ),
+    .groups = "drop"
+  )
+
+# This code will create a scatter plot for total waste vs PM2.5 to help us visualize the correlation.
+pm25_scatter_2024 <- ggplot(
+  air_quality_2024_waste %>%
+    filter(Name == "Fine particles (PM 2.5)"),
+  aes(x = total_collected_tons, y = `Data Value`)
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "red") +
+  labs(
+    title = "Total Waste Collection vs. PM2.5 by Community District (2024)",
+    x = "Total Waste Collected (Tons)",
+    y = "PM2.5 Annual Mean (µg/m³)"
+  ) +
+  theme_minimal()
+
+pm25_scatter_2024
+
+# This code will create a scatter plot for total waste vs NO2 to help us visualize the correlation.
+no2_scatter_2024 <- ggplot(
+  air_quality_2024_waste %>%
+    filter(Name == "Nitrogen dioxide (NO2)"),
+  aes(x = total_collected_tons, y = `Data Value`)
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "yellow") +
+  labs(
+    title = "Total Waste Collection vs. NO2 by Community District (2024)",
+    x = "Total Waste Collected (Tons)",
+    y = "NO2 Annual Mean (ppb)"
+  ) +
+  theme_minimal()
+
+no2_scatter_2024
+```
+
+Our above results show a week negative correlation between total waste collected and for both PM2.5 and NO2.
+
+```{r}
+# We filter our black carbon data set to the 2024 year.
+black_carbon_2024 <- black_carbon %>%
+  filter(
+    TimePeriod == 2024,
+    GeoTypePretty == "CD"
+  ) %>%
+  select(
+    GeoID,
+    Borough,
+    Geography,
+    `Annual mean absorbance units`
+  )
+
+# Our Black Carbon dataset has a Geo ID column but we need to check if its defined the same way as our waste population dataset. The following code help us make the necessary inspection. 
+black_carbon_2024 %>%
+  distinct(GeoID, Borough, Geography) %>%
+  arrange(GeoID) %>%
+  print(n = Inf)
+  
+dsny_2024_population %>%
+  distinct(`Geo Join ID`, BOROUGH, CDTA_name) %>%
+  arrange(`Geo Join ID`) %>%
+  print(n = Inf)
+```  
+
+Both datasets having matching CDs, however the naming convention differs.
+
+```{r}
+# We will now perform the join function between the two datasets.
+black_carbon_2024_waste <- black_carbon_2024 %>%
+  left_join(
+    dsny_2024_population,
+    by = c("GeoID" = "Geo Join ID")
+  )
+  
+# Checks if our join function worked properly and didn't drop anything.
+black_carbon_2024_waste %>%
+  summarise(
+    total_rows = n(),
+    missing_waste = sum(is.na(total_collected_tons)),
+    missing_population = sum(is.na(population))
+  )
+
+# The following code will allow us to examine the correlation between total waste collected and black carbon.
+black_carbon_2024_waste %>%
+  summarise(
+    waste_black_carbon_correlation = cor(
+      total_collected_tons,
+      `Annual mean absorbance units`,
+      use = "complete.obs"
+    )
+  )
+  
+# This code will create a scatter plot for total waste vs black carbon to help us visualize the correlation.
+black_carbon_scatter_2024 <- ggplot(
+  black_carbon_2024_waste,
+  aes(
+    x = total_collected_tons,
+    y = `Annual mean absorbance units`
+  )
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(
+    title = "Total Waste Collection vs. Black Carbon by Community District (2024)",
+    x = "Total Waste Collected (Tons)",
+    y = "Black Carbon Annual Mean (Absorbance Units)"
+  ) +
+  theme_minimal()
+
+black_carbon_scatter_2024
+```
+
+From our above results we see that just like PM2.5 and NO2 our total waste collected have a week negative correlation with black carbon. Although we see a week correlation its interesting to see the relationship is negative. More waste collected can mean more trucking activities that leads to more pollutants being released into the air. It is still possible to see a negative correlation. High pollutants can of course be associated (and even more associated) with other driving activities, constructions in the district, as well as other industrial activities.
+
+One interesting question that did come up, is to see how would our correlation change when we take out potential outliers from our analysis. In this case we will define an outlier as in "influential point", as in they heavily influence our correlation. To determine these points we will calculate the Cook's distance for each point.
+
+```{r}
+# The following code adds a cook's distance column regarding our three pollutants. 
+pm25_cooks <- air_quality_2024_waste %>%
+  filter(Name == "Fine particles (PM 2.5)") %>%
+  mutate(
+    cooks_distance = cooks.distance(
+      lm(`Data Value` ~ total_collected_tons, data = .)
+    )
+  )
+
+no2_cooks <- air_quality_2024_waste %>%
+  filter(Name == "Nitrogen dioxide (NO2)") %>%
+  mutate(
+    cooks_distance = cooks.distance(
+      lm(`Data Value` ~ total_collected_tons, data = .)
+    )
+  )
+
+black_carbon_cooks <- black_carbon_2024_waste %>%
+  mutate(
+    cooks_distance = cooks.distance(
+      lm(`Annual mean absorbance units` ~ total_collected_tons, data = .)
+    )
+  )
+  
+# Here we inspect our results.
+pm25_cooks %>%
+  arrange(desc(cooks_distance)) %>%
+  select(`Geo Place Name`, cooks_distance) %>%
+  print(n = Inf)
+
+no2_cooks %>%
+  arrange(desc(cooks_distance)) %>%
+  select(`Geo Place Name`, cooks_distance) %>%
+  print(n = Inf)
+
+black_carbon_cooks %>%
+  arrange(desc(cooks_distance)) %>%
+  select(Geography, cooks_distance) %>%
+  print(n = Inf)
+```  
+
+Our above results shows us the cook's distance for each districts regarding each pollutants.
+
+We will use the guideline where any values greater than 4/n (in our case 4/59 which is approximately 0.0678) is considered an "influential point". The source that support this is a [Statsic FAQ](https://imaging.mrc-cbu.cam.ac.uk/statswiki/FAQ/RegressionOutliers?utm_source) page hosted by The University of Cambridge.
+
+```{r}
+# The following code will recalculate our correlations for each pollutants while also excluding observations that are influential. 
+pm25_filtered <- pm25_cooks %>%
+  filter(cooks_distance <= 0.0678)
+
+no2_filtered <- no2_cooks %>%
+  filter(cooks_distance <= 0.0678)
+
+black_carbon_filtered <- black_carbon_cooks %>%
+  filter(cooks_distance <= 0.0678)
+
+pollution_correlations_filtered <- tibble(
+  pollutant = c("PM2.5", "NO2", "Black Carbon"),
+  observations_included = c(
+    nrow(pm25_filtered),
+    nrow(no2_filtered),
+    nrow(black_carbon_filtered)
+  ),
+  observations_excluded = c(
+    nrow(pm25_cooks) - nrow(pm25_filtered),
+    nrow(no2_cooks) - nrow(no2_filtered),
+    nrow(black_carbon_cooks) - nrow(black_carbon_filtered)
+  ),
+  correlation = c(
+    cor(pm25_filtered$total_collected_tons, pm25_filtered$`Data Value`),
+    cor(no2_filtered$total_collected_tons, no2_filtered$`Data Value`),
+    cor(
+      black_carbon_filtered$total_collected_tons,
+      black_carbon_filtered$`Annual mean absorbance units`
+    )
+  )
+)
+
+pollution_correlations_filtered
+```
+
+```{r}
+# The following code are the scatter plots regarding our filtered correlations.
+pm25_scatter_filtered <- ggplot(
+  pm25_filtered,
+  aes(x = total_collected_tons, y = `Data Value`)
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "red") +
+  labs(
+    title = "Waste Collection vs. PM2.5 by Community District (2024, Excluding Influential Observations)",
+    x = "Total Waste Collected (Tons)",
+    y = "PM2.5 Annual Mean"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 10, lineheight = 1.1),
+    plot.title.position = "plot",
+    plot.margin = margin(t = 15, r = 15, b = 10, l = 10)
+  )
+
+no2_scatter_filtered <- ggplot(
+  no2_filtered,
+  aes(x = total_collected_tons, y = `Data Value`)
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "yellow") +
+  labs(
+    title = "Waste Collection vs. NO2 by Community District (2024, Excluding Influential Observations)",
+    x = "Total Waste Collected (Tons)",
+    y = "NO2 Annual Mean"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 10, lineheight = 1.1),
+    plot.title.position = "plot",
+    plot.margin = margin(t = 15, r = 15, b = 10, l = 10)
+  )
+
+black_carbon_scatter_filtered <- ggplot(
+  black_carbon_filtered,
+  aes(x = total_collected_tons, y = `Annual mean absorbance units`)
+) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE, color = "black") +
+  labs(
+    title = "Waste Collection vs. Black Carbon by Community District (2024, Excluding Influential Observations)",
+    x = "Total Waste Collected (Tons)",
+    y = "Black Carbon Annual Mean (Absorbance Units)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 10, lineheight = 1.1),
+    plot.title.position = "plot",
+    plot.margin = margin(t = 15, r = 15, b = 10, l = 10)
+  )
+
+pm25_scatter_filtered
+no2_scatter_filtered
+black_carbon_scatter_filtered
+```
+
+We can see from our results that for OM2.5 and NO2 removing those influential points made the correlation weaker. In other words it moved closer to 0 where would have inferred that there is no relation ship between total waste and the pollutant.
+Interestingly the negative correlation between total waste and black carbon became stronger, suggesting that those infleuntial points were actually making the correlation weaker. 
+
+One final metric that is worth looking at is to see how statiscally significant our correlations are. We will calculate the P-value using the Pearson correlation test. Our significance level will be 0.05. According to the [National Library of Medicine](https://www.ncbi.nlm.nih.gov/books/NBK557421/?utm_source), normally data that has p-values less than 0.05 or 0.01 are considered statically significant.
