@@ -1,5 +1,5 @@
 ---
-title: "Team Nexus Specific Question (SQ) 4:  Which NYC areas generates the most waste on a ranking basis and is their a relation to environmental pollution?"
+title: "Team Nexus Specific Question (SQ) 4:  Which NYC areas generates the most waste on a ranking basis and is there a relation to environmental pollution?"
 format: html
 ---
 
@@ -21,7 +21,7 @@ for (package in packages) {
 
 ## Data Acquisition
 In the following set of codes, we bring in multiple datasets regarding population, location, waste, and pollution.
-For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the  ACS 5 - year estimates from year 2020 to 2024. 
+For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the  ACS-5 year estimates from year 2020 to 2024.  
 
 ```{r}
 # Retrieves the population estimates from ACS.
@@ -205,9 +205,9 @@ dsny_2025 %>%
   
 ```
 
-From our output 2025 looks reasonable to work with. Next, we check for any missing values.
+From our output, 2025 looks reasonable to work with. Next, we check for any missing values.
 
-Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus, any tonnage reported in this category for may not be from its reported district. Also, we will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste. 
+Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus, any tonnage reported in this category may not be from its reported district. Also, we will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste. 
 
 ```{r}
 # Checks how many missing values we have for calendar year 2025.
@@ -881,7 +881,7 @@ It also worth noting that the districts for rank 2 to 5, 8 and 9 are the same fo
 
 Finally, our correlation between estimated populations and total waste collected is the same as our 2025 correlation when rounded to three decimal places.
 
-we will now move on to pollution. From our air quality dataset, we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.
+We will now move on to pollution. From our air quality dataset, we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the [Central Business Tolling Plan for Air Quality Evaluation](https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source) by the New York City's DOHMH, both pollutants are associated with motor vehicle usage.
 
 Also, we will be using the Black Carbon dataset to examine Black Carbon levels. According to a [report](https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com) published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).
 
@@ -984,7 +984,7 @@ no2_scatter_2024 <- ggplot(
 no2_scatter_2024
 ```
 
-Our results show a week negative correlation between total waste collected and for both PM2.5 and NO2.
+Our results show a week negative correlation between total waste collected for both PM2.5 and NO2.
 
 ```{r}
 # We filter our black carbon data set to the 2024 year.
@@ -1012,7 +1012,7 @@ dsny_2024_population %>%
   print(n = Inf)
 ```  
 
-Both datasets having matching CDs, however the naming convention differs.
+Both datasets have matching CDs, however the naming convention differs.
 
 ```{r}
 # We will now perform the join function between the two datasets.
@@ -1062,7 +1062,7 @@ black_carbon_scatter_2024
 
 Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. It's interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.
 
-One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as in "influential point", as in they heavily influence our correlation. To determine these points, we will calculate the Cook's distance for each point.
+One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as an "influential point", as in they heavily influence our correlation. To determine these points, we will calculate the Cook's distance for each point.
 
 ```{r}
 # The following code adds a cook's distance column regarding our three pollutants. 
@@ -1272,14 +1272,14 @@ Interestingly, the negative correlation regarding BC became stronger, suggesting
 
 We can conclude that there is a negative weak relationship between total waste collected and pollution. After filtering out "influential" data points we saw our results change. This suggests that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example, Manhattan 05 had a high cook distance for both PM2.5 and NO2. This shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.
 
-## Findings Limitations/Recommendations
+## Finding Limitation/Recommendations
 
-As mentioned before waste collection and air pollution doesn't have a strong relationship. Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also, our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities(i.e. waste stations). It is quite possible for a truck to travel fewer miles but collect more waste (i.e. the waste per household may be higher in certain districts).
+As mentioned before, waste collection and air pollution doesn't have a strong relationship. Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also, our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities(i.e. waste stations). It is quite possible for a truck to travel fewer miles but collect more waste (i.e. the waste per household may be higher in certain districts).
 
 Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution.
 
 ::: {.callout-note title="AI Usage Statement" collapse="true"}
 
-AI was used to write the code in this section (including text found inside tables and graphs), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.
+AI was used to write the code in this section (including text found inside tables, graphs, and plots), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.
 
 :::

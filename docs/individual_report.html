@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Team Nexus Specific Question (SQ) 4: Which NYC areas generates the most waste on a ranking basis and is their a relation to environmental pollution? – STA 9750 Submission Material</title>
+<title>Team Nexus Specific Question (SQ) 4: Which NYC areas generates the most waste on a ranking basis and is there a relation to environmental pollution? – STA 9750 Submission Material</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -138,7 +138,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Team Nexus Specific Question (SQ) 4: Which NYC areas generates the most waste on a ranking basis and is their a relation to environmental pollution?</h1>
+<h1 class="title">Team Nexus Specific Question (SQ) 4: Which NYC areas generates the most waste on a ranking basis and is there a relation to environmental pollution?</h1>
 </div>
 
 
@@ -192,7 +192,7 @@ in your R script or .Rprofile.</code></pre>
 </div>
 <section id="data-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="data-acquisition">Data Acquisition</h2>
-<p>In the following set of codes, we bring in multiple datasets regarding population, location, waste, and pollution. For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the ACS 5 - year estimates from year 2020 to 2024.</p>
+<p>In the following set of codes, we bring in multiple datasets regarding population, location, waste, and pollution. For population, we will be using data from the American Community Survey (ACS) from the U.S. census website. One limitation is that these are estimated population rather than exact. The data is based off the ACS-5 year estimates from year 2020 to 2024.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Retrieves the population estimates from ACS.</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># We first check if our ACS population data exists. If it doesn't, we download the required data and cache the file. </span></span>
@@ -579,8 +579,8 @@ $ `Winter mean absorbance units` &lt;dbl&gt; 0.6, 0.6, 0.6, 0.7, 0.5, 0.5, 0.7, 
 59 Staten Island 03                   12</code></pre>
 </div>
 </div>
-<p>From our output 2025 looks reasonable to work with. Next, we check for any missing values.</p>
-<p>Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus, any tonnage reported in this category for may not be from its reported district. Also, we will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste.</p>
+<p>From our output, 2025 looks reasonable to work with. Next, we check for any missing values.</p>
+<p>Note that we will not be including school waste. According to the DSNY data dictionary, trucks that collect waste from schools happens to cross multiple districts. Thus, any tonnage reported in this category may not be from its reported district. Also, we will not be including leaves and Christmas trees. According to the DSNY, since October 2024 they been considered as residential waste.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Checks how many missing values we have for calendar year 2025.</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>dsny_2025 <span class="sc">%&gt;%</span></span>
@@ -981,23 +981,23 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <span id="cb53-48"><a href="#cb53-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb53-49"><a href="#cb53-49" aria-hidden="true" tabindex="-1"></a>population_ranking_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="qifmmsqbkb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#qifmmsqbkb table {
+<div id="bwbpklexpy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#bwbpklexpy table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#qifmmsqbkb thead, #qifmmsqbkb tbody, #qifmmsqbkb tfoot, #qifmmsqbkb tr, #qifmmsqbkb td, #qifmmsqbkb th {
+#bwbpklexpy thead, #bwbpklexpy tbody, #bwbpklexpy tfoot, #bwbpklexpy tr, #bwbpklexpy td, #bwbpklexpy th {
   border-style: none;
 }
 
-#qifmmsqbkb p {
+#bwbpklexpy p {
   margin: 0;
   padding: 0;
 }
 
-#qifmmsqbkb .gt_table {
+#bwbpklexpy .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1023,12 +1023,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-left-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_caption {
+#bwbpklexpy .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#qifmmsqbkb .gt_title {
+#bwbpklexpy .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1040,7 +1040,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-width: 0;
 }
 
-#qifmmsqbkb .gt_subtitle {
+#bwbpklexpy .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1052,7 +1052,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-width: 0;
 }
 
-#qifmmsqbkb .gt_heading {
+#bwbpklexpy .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1064,13 +1064,13 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_bottom_border {
+#bwbpklexpy .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_col_headings {
+#bwbpklexpy .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1085,7 +1085,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_col_heading {
+#bwbpklexpy .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1105,7 +1105,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#qifmmsqbkb .gt_column_spanner_outer {
+#bwbpklexpy .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1117,15 +1117,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 4px;
 }
 
-#qifmmsqbkb .gt_column_spanner_outer:first-child {
+#bwbpklexpy .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#qifmmsqbkb .gt_column_spanner_outer:last-child {
+#bwbpklexpy .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#qifmmsqbkb .gt_column_spanner {
+#bwbpklexpy .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1137,11 +1137,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   width: 100%;
 }
 
-#qifmmsqbkb .gt_spanner_row {
+#bwbpklexpy .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#qifmmsqbkb .gt_group_heading {
+#bwbpklexpy .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1167,7 +1167,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   text-align: left;
 }
 
-#qifmmsqbkb .gt_empty_group_heading {
+#bwbpklexpy .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1182,15 +1182,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: middle;
 }
 
-#qifmmsqbkb .gt_from_md > :first-child {
+#bwbpklexpy .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#qifmmsqbkb .gt_from_md > :last-child {
+#bwbpklexpy .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#qifmmsqbkb .gt_row {
+#bwbpklexpy .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1209,7 +1209,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#qifmmsqbkb .gt_stub {
+#bwbpklexpy .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1222,7 +1222,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#qifmmsqbkb .gt_stub_row_group {
+#bwbpklexpy .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1236,15 +1236,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: top;
 }
 
-#qifmmsqbkb .gt_row_group_first td {
+#bwbpklexpy .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#qifmmsqbkb .gt_row_group_first th {
+#bwbpklexpy .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#qifmmsqbkb .gt_summary_row {
+#bwbpklexpy .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1254,16 +1254,16 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#qifmmsqbkb .gt_first_summary_row {
+#bwbpklexpy .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_first_summary_row.thick {
+#bwbpklexpy .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#qifmmsqbkb .gt_last_summary_row {
+#bwbpklexpy .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1273,7 +1273,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_grand_summary_row {
+#bwbpklexpy .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1283,7 +1283,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#qifmmsqbkb .gt_first_grand_summary_row {
+#bwbpklexpy .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1293,7 +1293,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_last_grand_summary_row_top {
+#bwbpklexpy .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1303,11 +1303,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_striped {
+#bwbpklexpy .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#qifmmsqbkb .gt_table_body {
+#bwbpklexpy .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1316,7 +1316,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_footnotes {
+#bwbpklexpy .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1330,7 +1330,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_footnote {
+#bwbpklexpy .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1339,7 +1339,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#qifmmsqbkb .gt_sourcenotes {
+#bwbpklexpy .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1353,7 +1353,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#qifmmsqbkb .gt_sourcenote {
+#bwbpklexpy .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1361,72 +1361,72 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#qifmmsqbkb .gt_left {
+#bwbpklexpy .gt_left {
   text-align: left;
 }
 
-#qifmmsqbkb .gt_center {
+#bwbpklexpy .gt_center {
   text-align: center;
 }
 
-#qifmmsqbkb .gt_right {
+#bwbpklexpy .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#qifmmsqbkb .gt_font_normal {
+#bwbpklexpy .gt_font_normal {
   font-weight: normal;
 }
 
-#qifmmsqbkb .gt_font_bold {
+#bwbpklexpy .gt_font_bold {
   font-weight: bold;
 }
 
-#qifmmsqbkb .gt_font_italic {
+#bwbpklexpy .gt_font_italic {
   font-style: italic;
 }
 
-#qifmmsqbkb .gt_super {
+#bwbpklexpy .gt_super {
   font-size: 65%;
 }
 
-#qifmmsqbkb .gt_footnote_marks {
+#bwbpklexpy .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#qifmmsqbkb .gt_asterisk {
+#bwbpklexpy .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#qifmmsqbkb .gt_indent_1 {
+#bwbpklexpy .gt_indent_1 {
   text-indent: 5px;
 }
 
-#qifmmsqbkb .gt_indent_2 {
+#bwbpklexpy .gt_indent_2 {
   text-indent: 10px;
 }
 
-#qifmmsqbkb .gt_indent_3 {
+#bwbpklexpy .gt_indent_3 {
   text-indent: 15px;
 }
 
-#qifmmsqbkb .gt_indent_4 {
+#bwbpklexpy .gt_indent_4 {
   text-indent: 20px;
 }
 
-#qifmmsqbkb .gt_indent_5 {
+#bwbpklexpy .gt_indent_5 {
   text-indent: 25px;
 }
 
-#qifmmsqbkb .katex-display {
+#bwbpklexpy .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#qifmmsqbkb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#bwbpklexpy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2096,23 +2096,23 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <span id="cb85-47"><a href="#cb85-47" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb85-48"><a href="#cb85-48" aria-hidden="true" tabindex="-1"></a>population_ranking_table_2024</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="xtwfjhvtmy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#xtwfjhvtmy table {
+<div id="lnynfiuvdd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#lnynfiuvdd table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#xtwfjhvtmy thead, #xtwfjhvtmy tbody, #xtwfjhvtmy tfoot, #xtwfjhvtmy tr, #xtwfjhvtmy td, #xtwfjhvtmy th {
+#lnynfiuvdd thead, #lnynfiuvdd tbody, #lnynfiuvdd tfoot, #lnynfiuvdd tr, #lnynfiuvdd td, #lnynfiuvdd th {
   border-style: none;
 }
 
-#xtwfjhvtmy p {
+#lnynfiuvdd p {
   margin: 0;
   padding: 0;
 }
 
-#xtwfjhvtmy .gt_table {
+#lnynfiuvdd .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2138,12 +2138,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-left-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_caption {
+#lnynfiuvdd .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#xtwfjhvtmy .gt_title {
+#lnynfiuvdd .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2155,7 +2155,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-width: 0;
 }
 
-#xtwfjhvtmy .gt_subtitle {
+#lnynfiuvdd .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2167,7 +2167,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-width: 0;
 }
 
-#xtwfjhvtmy .gt_heading {
+#lnynfiuvdd .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2179,13 +2179,13 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_bottom_border {
+#lnynfiuvdd .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_col_headings {
+#lnynfiuvdd .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2200,7 +2200,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_col_heading {
+#lnynfiuvdd .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2220,7 +2220,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#xtwfjhvtmy .gt_column_spanner_outer {
+#lnynfiuvdd .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2232,15 +2232,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 4px;
 }
 
-#xtwfjhvtmy .gt_column_spanner_outer:first-child {
+#lnynfiuvdd .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#xtwfjhvtmy .gt_column_spanner_outer:last-child {
+#lnynfiuvdd .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#xtwfjhvtmy .gt_column_spanner {
+#lnynfiuvdd .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -2252,11 +2252,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   width: 100%;
 }
 
-#xtwfjhvtmy .gt_spanner_row {
+#lnynfiuvdd .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#xtwfjhvtmy .gt_group_heading {
+#lnynfiuvdd .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2282,7 +2282,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   text-align: left;
 }
 
-#xtwfjhvtmy .gt_empty_group_heading {
+#lnynfiuvdd .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2297,15 +2297,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: middle;
 }
 
-#xtwfjhvtmy .gt_from_md > :first-child {
+#lnynfiuvdd .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#xtwfjhvtmy .gt_from_md > :last-child {
+#lnynfiuvdd .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#xtwfjhvtmy .gt_row {
+#lnynfiuvdd .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2324,7 +2324,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#xtwfjhvtmy .gt_stub {
+#lnynfiuvdd .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2337,7 +2337,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#xtwfjhvtmy .gt_stub_row_group {
+#lnynfiuvdd .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2351,15 +2351,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: top;
 }
 
-#xtwfjhvtmy .gt_row_group_first td {
+#lnynfiuvdd .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#xtwfjhvtmy .gt_row_group_first th {
+#lnynfiuvdd .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#xtwfjhvtmy .gt_summary_row {
+#lnynfiuvdd .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2369,16 +2369,16 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#xtwfjhvtmy .gt_first_summary_row {
+#lnynfiuvdd .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_first_summary_row.thick {
+#lnynfiuvdd .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#xtwfjhvtmy .gt_last_summary_row {
+#lnynfiuvdd .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2388,7 +2388,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_grand_summary_row {
+#lnynfiuvdd .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2398,7 +2398,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#xtwfjhvtmy .gt_first_grand_summary_row {
+#lnynfiuvdd .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2408,7 +2408,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_last_grand_summary_row_top {
+#lnynfiuvdd .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2418,11 +2418,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_striped {
+#lnynfiuvdd .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#xtwfjhvtmy .gt_table_body {
+#lnynfiuvdd .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2431,7 +2431,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_footnotes {
+#lnynfiuvdd .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2445,7 +2445,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_footnote {
+#lnynfiuvdd .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2454,7 +2454,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#xtwfjhvtmy .gt_sourcenotes {
+#lnynfiuvdd .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2468,7 +2468,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#xtwfjhvtmy .gt_sourcenote {
+#lnynfiuvdd .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2476,72 +2476,72 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#xtwfjhvtmy .gt_left {
+#lnynfiuvdd .gt_left {
   text-align: left;
 }
 
-#xtwfjhvtmy .gt_center {
+#lnynfiuvdd .gt_center {
   text-align: center;
 }
 
-#xtwfjhvtmy .gt_right {
+#lnynfiuvdd .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#xtwfjhvtmy .gt_font_normal {
+#lnynfiuvdd .gt_font_normal {
   font-weight: normal;
 }
 
-#xtwfjhvtmy .gt_font_bold {
+#lnynfiuvdd .gt_font_bold {
   font-weight: bold;
 }
 
-#xtwfjhvtmy .gt_font_italic {
+#lnynfiuvdd .gt_font_italic {
   font-style: italic;
 }
 
-#xtwfjhvtmy .gt_super {
+#lnynfiuvdd .gt_super {
   font-size: 65%;
 }
 
-#xtwfjhvtmy .gt_footnote_marks {
+#lnynfiuvdd .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#xtwfjhvtmy .gt_asterisk {
+#lnynfiuvdd .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#xtwfjhvtmy .gt_indent_1 {
+#lnynfiuvdd .gt_indent_1 {
   text-indent: 5px;
 }
 
-#xtwfjhvtmy .gt_indent_2 {
+#lnynfiuvdd .gt_indent_2 {
   text-indent: 10px;
 }
 
-#xtwfjhvtmy .gt_indent_3 {
+#lnynfiuvdd .gt_indent_3 {
   text-indent: 15px;
 }
 
-#xtwfjhvtmy .gt_indent_4 {
+#lnynfiuvdd .gt_indent_4 {
   text-indent: 20px;
 }
 
-#xtwfjhvtmy .gt_indent_5 {
+#lnynfiuvdd .gt_indent_5 {
   text-indent: 25px;
 }
 
-#xtwfjhvtmy .katex-display {
+#lnynfiuvdd .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#xtwfjhvtmy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#lnynfiuvdd div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2714,7 +2714,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <p>Just like our 2025 analysis Bronx 02 is the leading district when it comes to total waste generated per resident. Once again due to its magnitude it could be a potential outlier.</p>
 <p>It also worth noting that the districts for rank 2 to 5, 8 and 9 are the same for both the 2024 and 2025. All other districts show up on both analysis except for Staten Island 03 and Manhattan 05 showing up as the 10th highest district for the 2024 and 2025 respectively.</p>
 <p>Finally, our correlation between estimated populations and total waste collected is the same as our 2025 correlation when rounded to three decimal places.</p>
-<p>we will now move on to pollution. From our air quality dataset, we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the <a href="https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source">Central Business Tolling Plan for Air Quality Evaluation</a> by the New York City Department of Health and Mental Hygiene, both pollutants are associated with motor vehicle usage.</p>
+<p>We will now move on to pollution. From our air quality dataset, we will look at Fine Particles (PM2.5) and Nitrogen dioxide (NO2). According to page 2 of the <a href="https://home4.nyc.gov/assets/doh/downloads/pdf/environmental/cbdtp-aq-monitoring-methods.pdf?utm_source">Central Business Tolling Plan for Air Quality Evaluation</a> by the New York City’s DOHMH, both pollutants are associated with motor vehicle usage.</p>
 <p>Also, we will be using the Black Carbon dataset to examine Black Carbon levels. According to a <a href="https://nycclc.org/sites/default/files/attached-files/news/TRANSFORM%20DON%E2%80%99T%20TRASH%20NYC/transformdonttrashnycreportfinallo.pdf?utm_source=chatgpt.com">report</a> published by ALIGN a non-profit, on page 8, they state that diesel burning waste trucks are associated with emitting Black Carbon (BC).</p>
 <p>Hence why we chose these 3 pollutants.</p>
 <div class="cell">
@@ -2912,7 +2912,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 </div>
-<p>Our results show a week negative correlation between total waste collected and for both PM2.5 and NO2.</p>
+<p>Our results show a week negative correlation between total waste collected for both PM2.5 and NO2.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We filter our black carbon data set to the 2024 year.</span></span>
 <span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a>black_carbon_2024 <span class="ot">&lt;-</span> black_carbon <span class="sc">%&gt;%</span></span>
@@ -3065,7 +3065,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 59           503 Staten Island SI03 South Shore (CD 3 Approximation)            </code></pre>
 </div>
 </div>
-<p>Both datasets having matching CDs, however the naming convention differs.</p>
+<p>Both datasets have matching CDs, however the naming convention differs.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb107"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We will now perform the join function between the two datasets.</span></span>
 <span id="cb107-2"><a href="#cb107-2" aria-hidden="true" tabindex="-1"></a>black_carbon_2024_waste <span class="ot">&lt;-</span> black_carbon_2024 <span class="sc">%&gt;%</span></span>
@@ -3132,7 +3132,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 </div>
 <p>Just like PM2.5 and NO2 our total waste collected have a week negative correlation with BC. It’s interesting to see a negative relation. More waste collected can mean more trucking activities that leads to more pollutants being released. However, it is still possible to see a negative correlation. High pollutants can also be associated with other traffic, construction, and other industrial activities.</p>
-<p>One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as in “influential point”, as in they heavily influence our correlation. To determine these points, we will calculate the Cook’s distance for each point.</p>
+<p>One interesting question that did come up, is to see how would our correlation change when we take out potential outliers. In this case we will define an outlier as an “influential point”, as in they heavily influence our correlation. To determine these points, we will calculate the Cook’s distance for each point.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The following code adds a cook's distance column regarding our three pollutants. </span></span>
 <span id="cb113-2"><a href="#cb113-2" aria-hidden="true" tabindex="-1"></a>pm25_cooks <span class="ot">&lt;-</span> air_quality_2024_waste <span class="sc">%&gt;%</span></span>
@@ -3556,23 +3556,23 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <span id="cb127-54"><a href="#cb127-54" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb127-55"><a href="#cb127-55" aria-hidden="true" tabindex="-1"></a>pollution_correlation_comparison</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="esvuqpdaaj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#esvuqpdaaj table {
+<div id="rnwsanyldg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rnwsanyldg table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#esvuqpdaaj thead, #esvuqpdaaj tbody, #esvuqpdaaj tfoot, #esvuqpdaaj tr, #esvuqpdaaj td, #esvuqpdaaj th {
+#rnwsanyldg thead, #rnwsanyldg tbody, #rnwsanyldg tfoot, #rnwsanyldg tr, #rnwsanyldg td, #rnwsanyldg th {
   border-style: none;
 }
 
-#esvuqpdaaj p {
+#rnwsanyldg p {
   margin: 0;
   padding: 0;
 }
 
-#esvuqpdaaj .gt_table {
+#rnwsanyldg .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -3598,12 +3598,12 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-left-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_caption {
+#rnwsanyldg .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#esvuqpdaaj .gt_title {
+#rnwsanyldg .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -3615,7 +3615,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-width: 0;
 }
 
-#esvuqpdaaj .gt_subtitle {
+#rnwsanyldg .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -3627,7 +3627,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-width: 0;
 }
 
-#esvuqpdaaj .gt_heading {
+#rnwsanyldg .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -3639,13 +3639,13 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_bottom_border {
+#rnwsanyldg .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_col_headings {
+#rnwsanyldg .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3660,7 +3660,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_col_heading {
+#rnwsanyldg .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3680,7 +3680,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#esvuqpdaaj .gt_column_spanner_outer {
+#rnwsanyldg .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3692,15 +3692,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 4px;
 }
 
-#esvuqpdaaj .gt_column_spanner_outer:first-child {
+#rnwsanyldg .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#esvuqpdaaj .gt_column_spanner_outer:last-child {
+#rnwsanyldg .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#esvuqpdaaj .gt_column_spanner {
+#rnwsanyldg .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -3712,11 +3712,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   width: 100%;
 }
 
-#esvuqpdaaj .gt_spanner_row {
+#rnwsanyldg .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#esvuqpdaaj .gt_group_heading {
+#rnwsanyldg .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3742,7 +3742,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   text-align: left;
 }
 
-#esvuqpdaaj .gt_empty_group_heading {
+#rnwsanyldg .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -3757,15 +3757,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: middle;
 }
 
-#esvuqpdaaj .gt_from_md > :first-child {
+#rnwsanyldg .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#esvuqpdaaj .gt_from_md > :last-child {
+#rnwsanyldg .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#esvuqpdaaj .gt_row {
+#rnwsanyldg .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3784,7 +3784,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   overflow-x: hidden;
 }
 
-#esvuqpdaaj .gt_stub {
+#rnwsanyldg .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3797,7 +3797,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#esvuqpdaaj .gt_stub_row_group {
+#rnwsanyldg .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -3811,15 +3811,15 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   vertical-align: top;
 }
 
-#esvuqpdaaj .gt_row_group_first td {
+#rnwsanyldg .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#esvuqpdaaj .gt_row_group_first th {
+#rnwsanyldg .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#esvuqpdaaj .gt_summary_row {
+#rnwsanyldg .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3829,16 +3829,16 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#esvuqpdaaj .gt_first_summary_row {
+#rnwsanyldg .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_first_summary_row.thick {
+#rnwsanyldg .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#esvuqpdaaj .gt_last_summary_row {
+#rnwsanyldg .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3848,7 +3848,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_grand_summary_row {
+#rnwsanyldg .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -3858,7 +3858,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#esvuqpdaaj .gt_first_grand_summary_row {
+#rnwsanyldg .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3868,7 +3868,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-top-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_last_grand_summary_row_top {
+#rnwsanyldg .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -3878,11 +3878,11 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_striped {
+#rnwsanyldg .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#esvuqpdaaj .gt_table_body {
+#rnwsanyldg .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -3891,7 +3891,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-bottom-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_footnotes {
+#rnwsanyldg .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3905,7 +3905,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_footnote {
+#rnwsanyldg .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -3914,7 +3914,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#esvuqpdaaj .gt_sourcenotes {
+#rnwsanyldg .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -3928,7 +3928,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   border-right-color: #D3D3D3;
 }
 
-#esvuqpdaaj .gt_sourcenote {
+#rnwsanyldg .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -3936,72 +3936,72 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
   padding-right: 5px;
 }
 
-#esvuqpdaaj .gt_left {
+#rnwsanyldg .gt_left {
   text-align: left;
 }
 
-#esvuqpdaaj .gt_center {
+#rnwsanyldg .gt_center {
   text-align: center;
 }
 
-#esvuqpdaaj .gt_right {
+#rnwsanyldg .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#esvuqpdaaj .gt_font_normal {
+#rnwsanyldg .gt_font_normal {
   font-weight: normal;
 }
 
-#esvuqpdaaj .gt_font_bold {
+#rnwsanyldg .gt_font_bold {
   font-weight: bold;
 }
 
-#esvuqpdaaj .gt_font_italic {
+#rnwsanyldg .gt_font_italic {
   font-style: italic;
 }
 
-#esvuqpdaaj .gt_super {
+#rnwsanyldg .gt_super {
   font-size: 65%;
 }
 
-#esvuqpdaaj .gt_footnote_marks {
+#rnwsanyldg .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#esvuqpdaaj .gt_asterisk {
+#rnwsanyldg .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#esvuqpdaaj .gt_indent_1 {
+#rnwsanyldg .gt_indent_1 {
   text-indent: 5px;
 }
 
-#esvuqpdaaj .gt_indent_2 {
+#rnwsanyldg .gt_indent_2 {
   text-indent: 10px;
 }
 
-#esvuqpdaaj .gt_indent_3 {
+#rnwsanyldg .gt_indent_3 {
   text-indent: 15px;
 }
 
-#esvuqpdaaj .gt_indent_4 {
+#rnwsanyldg .gt_indent_4 {
   text-indent: 20px;
 }
 
-#esvuqpdaaj .gt_indent_5 {
+#rnwsanyldg .gt_indent_5 {
   text-indent: 25px;
 }
 
-#esvuqpdaaj .katex-display {
+#rnwsanyldg .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#esvuqpdaaj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#rnwsanyldg div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -4054,9 +4054,9 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 <p>Interestingly, the negative correlation regarding BC became stronger, suggesting that those influential points were actually making the relationship weaker.</p>
 <p>We can conclude that there is a negative weak relationship between total waste collected and pollution. After filtering out “influential” data points we saw our results change. This suggests that certain CDs have a relatively disproportionate influence on the relationship we were observing originally. For example, Manhattan 05 had a high cook distance for both PM2.5 and NO2. This shows how sensitive the finding could be when including or excluding this CD as well as other CDs alike.</p>
 </section>
-<section id="findings-limitationsrecommendations" class="level2">
-<h2 class="anchored" data-anchor-id="findings-limitationsrecommendations">Findings Limitations/Recommendations</h2>
-<p>As mentioned before waste collection and air pollution doesn’t have a strong relationship. Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also, our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities(i.e.&nbsp;waste stations). It is quite possible for a truck to travel fewer miles but collect more waste (i.e.&nbsp;the waste per household may be higher in certain districts).</p>
+<section id="finding-limitationrecommendations" class="level2">
+<h2 class="anchored" data-anchor-id="finding-limitationrecommendations">Finding Limitation/Recommendations</h2>
+<p>As mentioned before, waste collection and air pollution doesn’t have a strong relationship. Other factors can have a higher influence when it comes to pollution such as other traffic and industrial activity. Also, our DSNY dataset reports only waste collected, not garbage truck activities, nor waste processing activities(i.e.&nbsp;waste stations). It is quite possible for a truck to travel fewer miles but collect more waste (i.e.&nbsp;the waste per household may be higher in certain districts).</p>
 <p>Future research should look at trucking activity and waste management activity at the CD level and see if a relationship can be drawn to pollution.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="AI Usage Statement">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -4070,7 +4070,7 @@ $ total_collected_tons      &lt;dbl&gt; 44088.0, 98765.5, 31051.8, 55832.0, 4848
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>AI was used to write the code in this section (including text found inside tables and graphs), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.</p>
+<p>AI was used to write the code in this section (including text found inside tables, graphs, and plots), but all non-code text was generated without the use of any Generative AI tools. Additionally, AI was used to provide additional background information, help understand the code it was creating, help understand the outputs the code was generating, help in debugging and brainstorming ideas.</p>
 </div>
 </div>
 </div>
